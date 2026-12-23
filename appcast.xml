@@ -6,6 +6,40 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>Versiones de Glasstube para Mac. Lo escribe App/Scripts/release.sh; no lo edites a mano (va firmado).</description>
     <language>es</language>
     <item>
+      <title>Glasstube 0.7.0</title>
+      <pubDate>Wed, 23 Dec 2026 15:27:32 -0600</pubDate>
+      <sparkle:version>202612231526</sparkle:version>
+      <sparkle:shortVersionString>0.7.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"><![CDATA[Vuelve el control desde el teléfono, puedes elegir el idioma del audio y tus canales están en Suscripciones.
+
+- **Control desde el teléfono:** YouTube cambió la forma de conectarse y había dejado de funcionar. Ya funciona otra
+  vez, pero hay que **vincular el teléfono de nuevo**: Ajustes › Control remoto.
+- **Idioma del audio:** en los videos doblados, el menú de audio muestra cada idioma una vez y pone el que eliges. Antes
+  no cambiaba, o ponía otro.
+- **Canales en Suscripciones** (con cuenta): arriba van los canales que sigues, con un punto en los que tienen videos
+  nuevos. Eliges uno y ves solo sus videos.
+- **La cola se guarda:** sigue ahí al cerrar y volver a abrir la app.
+- **Modo TV en ventana:** en Ajustes › Interfaz puedes apagar «Pasar a pantalla completa al entrar».
+- **Reproducción:** un ajuste para evitar que YouTube corte algunos videos al minuto.
+
+**In English:** the phone remote is back, you can pick the audio language, and your channels are in Subscriptions.
+
+- **Phone remote:** YouTube changed how phones connect and it had stopped working. It works again, but you need to
+  **link your phone again**: Settings › Remote Control.
+- **Audio language:** on dubbed videos, the audio menu lists each language once and plays the one you pick. Before, it
+  didn't change, or played a different one.
+- **Channels in Subscriptions** (signed in): the channels you follow sit at the top, with a dot on the ones with new
+  videos. Pick one to see only its videos.
+- **The queue is saved:** it's still there after you quit and reopen the app.
+- **TV mode in a window:** turn off "Go full screen when entering" in Settings › Interface.
+- **Playback:** a change to keep YouTube from cutting some videos off after a minute.
+
+[Notas completas y descarga en GitHub](https://github.com/werwill/glasstube/releases/tag/v0.7.0)]]></description>
+      <enclosure url="https://github.com/werwill/glasstube/releases/download/v0.7.0/Glasstube-0.7.0.dmg" type="application/octet-stream" sparkle:edSignature="Jb0RS82CXQW8P0FqmkZDKUqFQsp7pW6bWMGVwZ06t8yLAtp8iS5XpSaAqk+7fyYOIax7EU8dBe7ei/FEkg26CA==" length="18327404"></enclosure>
+    </item>
+    <item>
       <title>Glasstube 0.6.0</title>
       <pubDate>Wed, 04 Nov 2026 22:27:56 -0600</pubDate>
       <sparkle:version>202611042225</sparkle:version>
@@ -37,6 +71,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: 4Ki1sl4dQXj9VSGs7Iy4pOTt1UmD6jbQkgh7W4sRK4584FaT+aM8weVJ8NDUpkg4qsGyJFur6SDTjZTyjRNCCA==
-length: 3012
+edSignature: OvIX7kfBQlUzLVZ0yTyMUk7YYdEk86lYdXTnaL3DizftEbUl66EX5KUBFuZi1ZPXwzZKb7ge0T5ut4ohcuNcAQ==
+length: 5609
 -->
