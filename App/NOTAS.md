@@ -1168,8 +1168,24 @@ cola entre sesiones, un ajuste para el modo TV sin pantalla completa y el README
 - **El dueño probó la copia empaquetada** (23-dic-2026) con la lista de teléfono, idioma del audio y canales de
   Suscripciones, y dio el visto bueno sin detallar cada punto. La clave del control remoto quedó en el Llavero.
 
+### Versión 0.7.0
+
+Publicada el 23-dic-2026, con aprobación del dueño: [v0.7.0](https://github.com/werwill/glasstube/releases/tag/v0.7.0),
+`Glasstube-0.7.0.dmg` de 17,5 MB, firmada con «Glasstube Desarrollo» y sin notarizar. Mismo orden que la 0.6.0:
+`release.sh`, commit, `gh release create … --latest` y, con el DMG ya en GitHub, commit de `appcast.xml`.
+
+- **Lo publicado:** el DMG descargado de GitHub es idéntico al local, `releases/latest` responde `v0.7.0` y el appcast de
+  raw.githubusercontent.com es igual al local.
+- **Del DMG:** la firma se verifica, el control remoto se conecta y el audio cambia de español a francés y de vuelta.
+- **Sparkle de verdad:** una copia aparte de la 0.6.0 publicada, con `-GTActualizar 3 -SUAutomaticallyUpdate YES
+  -GTSalirTras 40`, encontró la 0.7.0, la bajó de GitHub y se la instaló al salir, con la firma válida y el mismo
+  ejecutable.
+
 ### Qué falta (fase 7)
 
+- **YTKit no compila en Windows en GitHub Actions** (23-dic-2026): `swift-crypto` falla con «STL1000: Unexpected compiler
+  version, expected Clang 22 or newer», porque la máquina de GitHub trae ahora MSVC 14.52 y el Clang de Swift es anterior.
+  Pasa antes de llegar al código de YTKit; en Linux compila. Hay que arreglarlo antes de la próxima versión de Windows.
 - **Windows y el PoToken:** el cambio de user agent va en YTKit, así que lo tendrá la próxima versión de Windows. Con
   WebView2 no se ha probado.
 - **De la comparación con SmartTube, para la 0.8:** `final=1` en los `watchtime` (que YouTube guarde dónde te quedaste;
