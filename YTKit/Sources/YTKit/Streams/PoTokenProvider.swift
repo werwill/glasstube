@@ -25,7 +25,13 @@ public final class PoTokenWebViewProvider: PoTokenSource {
     /// Google. El escaneo de secretos de GitHub la marca por la forma `AIza…`.
     static let googleAPIKey = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw"
     static let requestKey = "O43z0dpjhgX20SCx4KAo"
-    static let userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"
+    /// Con quién se presenta el minter web. El de TV va con el user agent del cliente TV (ver `mintTVOnce`).
+    static let webUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"
+    /// `MAX_TRUSTED_POT_LENGTH` de SmartTube: BotGuard da un token de TV más largo (124 o 128) cuando no se fía de quien
+    /// lo pide, y SABR puede dejarlo «pendiente» (`ATTESTATION_PENDING`): un minuto de video y luego nada.
+    static let maxTrustedLength = 120
+    /// `MAX_MINT_ATTEMPTS`: el primero y dos más. Cada uno tarda menos de un segundo.
+    static let maxMintAttempts = 3
 
     public struct Diagnostics: Sendable {
         public var challengeSource = ""
@@ -45,6 +51,8 @@ public final class PoTokenWebViewProvider: PoTokenSource {
     private var visitorData: String?
     private var streamingPoToken: String?
     private var consoleMessages: [String] = []
+    /// El de la página y las peticiones de BotGuard en curso.
+    private var userAgent = PoTokenWebViewProvider.webUserAgent
 
     public init(catalog: ClientCatalog) {
         self.catalog = catalog
@@ -74,7 +82,29 @@ public final class PoTokenWebViewProvider: PoTokenSource {
     /// (`challengeRequestKey` de tv_config) y desafío (/att/get con el cliente TV). El token es de sesión, se mintea
     /// sobre `LIVING_ROOM_PO_TOKEN_ID` de /tv y se usa igual en el player y en el streaming.
     public func mintTV(tv: ClientProfile) async throws -> (result: PoTokenResult, livingRoomPoTokenId: String) {
-        try await Self.retryingOnce({ self.step("reintento del minter de TV: \($0)") }) { try await self.mintTVOnce(tv: tv) }
+        try await Self.mintingTrusted(length: { $0.result.playerPoToken.count }, log: { self.step($0) }) {
+            try await Self.retryingOnce({ self.step("reintento del minter de TV: \($0)") }) { try await self.mintTVOnce(tv: tv) }
+        }
+    }
+
+    /// `mintTrusted` de SmartTube: si el token sale más largo de `maxTrustedLength` se hace otro, hasta `maxMintAttempts`,
+    /// y se queda el más corto. Un intento extra que falla no tira el token que ya había.
+    static func mintingTrusted<T>(length: (T) -> Int, log: (String) -> Void, _ mint: () async throws -> T) async throws -> T {
+        var best = try await mint()
+        var attempt = 1
+        while length(best) > maxTrustedLength, attempt < maxMintAttempts {
+            attempt += 1
+            log("token de \(length(best)) car.: BotGuard no se fía; intento \(attempt) de \(maxMintAttempts)")
+            do {
+                let next = try await mint()
+                if length(next) < length(best) { best = next }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                log("el intento \(attempt) falló: \(error)")
+            }
+        }
+        return best
     }
 
     /// BotGuard a veces termina sin `webPoSignalOutput` ("webPoSignalOutput is empty", visto en la app el 16-oct-2026,
@@ -95,6 +125,8 @@ public final class PoTokenWebViewProvider: PoTokenSource {
         close()
         diagnostics = Diagnostics()
         beginActivity(reason: "Glasstube: BotGuard / PoToken TV")
+        // El mismo con que se piden el player y el video. Como navegador de Mac los tokens salían de 124; así, de 120.
+        userAgent = tv.userAgent
 
         let config = try await HTTP.shared.string(
             URL(string: "https://www.youtube.com/tv_config?action_get_config=true&client=lb4&theme=cl")!,
@@ -152,6 +184,7 @@ public final class PoTokenWebViewProvider: PoTokenSource {
         close()
         diagnostics = Diagnostics()
         beginActivity(reason: "Glasstube: BotGuard / PoToken")
+        userAgent = Self.webUserAgent
 
         // visitorData de /youtubei/v1/visitor_id (VisitorService), con el cliente WEB
         guard let web = catalog.profile("WEB") else { throw PoTokenError("falta el perfil WEB") }
@@ -240,7 +273,7 @@ public final class PoTokenWebViewProvider: PoTokenSource {
     /// PATCH(unstem 2026-08) de SmartTube: el par (ytcfg, ytAtN) de la página de inicio.
     private func challengeFromHomepage() async throws -> (challenge: [String: Any], ytcfg: Any?) {
         let page = try await HTTP.shared.string(URL(string: "https://www.youtube.com")!, headers: [
-            "Accept": "*/*", "Accept-Language": "en-US,en;q=0.7", "User-Agent": Self.userAgent,
+            "Accept": "*/*", "Accept-Language": "en-US,en;q=0.7", "User-Agent": userAgent,
         ])
         var ytcfg: Any?
         if let raw = page.firstMatch(#"ytcfg\.set\((\{.+?\})\);"#, options: [.dotMatchesLineSeparators]),
@@ -311,7 +344,7 @@ public final class PoTokenWebViewProvider: PoTokenSource {
 
     private func botguardRequest(_ url: String, body: Data?, extraHeaders: [String: String] = [:]) async throws -> String {
         var headers = [
-            "User-Agent": Self.userAgent,
+            "User-Agent": userAgent,
             "Accept": "application/json",
             "Content-Type": "application/json+protobuf",
             "x-goog-api-key": Self.googleAPIKey,
@@ -332,7 +365,7 @@ public final class PoTokenWebViewProvider: PoTokenSource {
         self.page = page
         let url = Bundle.module.url(forResource: "po_token2", withExtension: "html", subdirectory: "potoken")!
         let html = try String(contentsOf: url, encoding: .utf8)
-        try await page.load(html: html, baseURL: URL(string: "https://www.youtube.com")!, userAgent: Self.userAgent,
+        try await page.load(html: html, baseURL: URL(string: "https://www.youtube.com")!, userAgent: userAgent,
                             log: { [weak self] in self?.step($0) })
     }
 

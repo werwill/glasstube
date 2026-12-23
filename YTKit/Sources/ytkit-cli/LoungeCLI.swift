@@ -5,13 +5,19 @@ import YTKit
 extension CLI {
     /// Pide un código, abre el canal y escribe lo que llega del teléfono durante N s. Responde `getNowPlaying` con
     /// «nada suena» y los cambios de volumen, para que el teléfono no se quede esperando. La identidad vive en memoria
-    /// (cada corrida es una pantalla nueva) salvo con `--guardar`, que usa la misma clave que la app en
-    /// `UserDefaults` de la CLI.
+    /// (cada corrida es una pantalla nueva) salvo con `--guardar`: el id en `UserDefaults` de la CLI
+    /// y la clave de la pantalla en el Llavero, en un elemento de la CLI.
     func lounge(_ options: Options) async throws {
         let seconds = Double(options.int("--seconds") ?? 120)
         let name = options.value("--nombre") ?? "Glasstube (ytkit)"
         let store: LoungeIdentityStore = options.has("--guardar") ? UserDefaultsLoungeIdentityStore() : MemoryLoungeIdentityStore()
-        let screen = LoungeScreen(name: name, store: store)
+        #if canImport(Security)
+        let secrets: LoungeSecretStore = options.has("--guardar")
+            ? KeychainLoungeSecretStore(service: "mx.glasstube.ytkit.remoto") : MemoryLoungeSecretStore()
+        #else
+        let secrets: LoungeSecretStore = MemoryLoungeSecretStore()
+        #endif
+        let screen = LoungeScreen(name: name, store: store, secrets: secrets)
         let events = await screen.events()
         await screen.start()
         if !options.has("--sin-codigo") {

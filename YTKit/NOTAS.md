@@ -342,9 +342,19 @@ de SmartTube.
 ### Cómo funciona (`LoungeScreen`)
 
 - **Identidad** (`LoungeIdentity`: `screenId` y `deviceId`) en `LoungeIdentityStore`; la app usa `UserDefaults` (clave
-  `remoteIdentity`), como SmartTube en sus preferencias. No son credenciales de la cuenta de Google: el id de pantalla
-  solo sirve para que un teléfono ya vinculado la encuentre. `unlinkAll()` («Desvincular todos», `resetData`) los cambia
-  por unos nuevos.
+  `remoteIdentity`), como SmartTube en sus preferencias. `unlinkAll()` («Desvincular todos», `resetData`) los cambia por
+  unos nuevos y borra la clave.
+- **Clave de la pantalla** (`screenIdSecret`, 23-dic-2026). YouTube la exige desde diciembre de 2026: sin ella,
+  `get_pairing_code` y `bind` responden 403 «Invalid or missing screen id secret» (SmartTube lo arregló el 15 y el 16 de
+  diciembre, MediaServiceCore `7575bda` y `4799797`). Sale de
+  `generate_screen_id?enable_screen_id_secret_generation=true` (JSON con `screenId` y `screenIdSecret`) y va en el código
+  y en todas las peticiones del canal, con `enforce_screen_id_secret_validation=true`. Es base64 con `+`, `/` y `=`, así
+  que va codificada. Quien la tenga puede hacerse pasar por la pantalla: `LoungeSecretStore` la guarda en el Llavero
+  (`mx.glasstube.remoto`, aparte de las cuentas), no se escribe en el registro y se lee al abrir el canal, no al crear
+  `LoungeScreen`. Una pantalla de antes no tiene clave ni forma de pedirla: se crea otra y los teléfonos se vinculan de
+  nuevo. Si la persona niega el Llavero, esa vez se usa una pantalla provisional y la vinculada no se pisa.
+- **Un token para todos:** al vincular el primer teléfono, el canal y el código piden token a la vez. `ensureToken`
+  comparte la petición; si no, se crearían dos pantallas y se mezclaría el token de una con la clave de la otra.
 - **Canal con reconexión** (`run`): token → `bind` → `listen`. Si el servidor cierra el canal, se reabre con la misma
   sesión y `AID` = último mensaje (no repite nada); 400, 404 o 410 («Unknown SID») → sesión nueva; 401 o 403 → token
   nuevo; `["stop"]` → sesión nueva; fallos de red → espera 3, 6, 12, 24, 48 y 60 s (SmartTube espera 3 s fijos).

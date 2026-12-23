@@ -215,6 +215,13 @@ struct InterfaceSettings: View {
                     Text("8 s").tag(8.0)
                 }
             }
+            Section {
+                Toggle("Pasar a pantalla completa al entrar", isOn: $settings.tvFullScreen)
+            } header: {
+                Text("Modo TV")
+            } footer: {
+                Text("Apagado, el modo TV se queda en la ventana tal como está. Se entra y se sale con ⌃⌘T o desde el menú Visualización.")
+            }
         }
         .formStyle(.grouped)
     }

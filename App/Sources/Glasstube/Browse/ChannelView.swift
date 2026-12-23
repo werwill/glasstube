@@ -459,17 +459,126 @@ struct LocalPlaylistsView: View {
 }
 
 /// Suscripciones: con cuenta, los videos nuevos de los canales a los que está suscrita (YouTube) o los de esta Mac; sin
-/// cuenta, los de esta Mac por RSS (fase 5a, como las suscripciones sin cuenta de SmartTube).
+/// cuenta, los de esta Mac por RSS (fase 5a, como las suscripciones sin cuenta de SmartTube). Con cuenta, desde la
+/// fase 7, arriba van los canales suscritos (la columna de canales de SmartTube): uno elegido muestra solo sus videos.
 struct SubscriptionsView: View {
+    @Environment(AppModel.self) private var model
     @Environment(AccountModel.self) private var accounts
     @AppStorage("subscriptionsScope") private var scope = LibraryScope.youtube
+    @ViewState private var channels: [SubscribedChannel] = []
+    @ViewState private var selected: SubscribedChannel?
+    /// El id del canal elegido, si la pestaña no lo trae: el de sus videos.
+    @ViewState private var channelIdFromVideos: String?
+
+    private var channelId: String? { selected?.channelId ?? channelIdFromVideos }
 
     var body: some View {
         if accounts.isSignedIn && scope == .youtube {
-            BrowseView(source: .subscriptions, accessory: AnyView(LibraryScopePicker(scope: $scope)))
+            BrowseView(source: selected.map { .subscribedChannel($0) } ?? .subscriptions,
+                       accessory: AnyView(accessory),
+                       strip: channels.isEmpty ? nil : AnyView(SubscribedChannelStrip(channels: channels, selected: $selected)),
+                       onLoad: loaded)
+                // Otro canal es otra página: se vuelve a pedir y el desplazamiento empieza arriba.
+                .id(selected?.id ?? "")
+                .onChange(of: accounts.selected?.id) { channels = []; selected = nil }
         } else {
             ChannelFeedView(source: .subscriptions, accessory: accounts.isSignedIn ? AnyView(LibraryScopePicker(scope: $scope)) : nil)
         }
+    }
+
+    private var accessory: some View {
+        HStack(spacing: 10) {
+            if let selected, let channelId {
+                Button("Abrir el canal", systemImage: "person.crop.square") {
+                    model.navigator.go(.channel(id: channelId, title: selected.title))
+                }
+                .buttonStyle(.glass)
+                .help("Ver la página de \(selected.title)")
+            }
+            LibraryScopePicker(scope: $scope)
+        }
+        .fixedSize()
+    }
+
+    private func loaded(_ page: BrowsePage) {
+        if let list = page.subscribedChannels {
+            channels = list
+            // Si el canal elegido ya no está (dejó de seguirlo), vuelve a «Todos».
+            if let current = selected, !list.contains(where: { $0.id == current.id }) { selected = nil }
+        }
+        // El id que más se repite entre sus videos (en la pestaña de un canal deberían ser todos el mismo).
+        let ids = page.groups.flatMap(\.items).compactMap(\.channelId).filter { $0.hasPrefix("UC") }
+        channelIdFromVideos = selected == nil ? nil : Dictionary(grouping: ids, by: { $0 }).max { $0.value.count < $1.value.count }?.key
+    }
+}
+
+/// Los canales suscritos de la cuenta, en el orden de YouTube (primero los que tienen videos nuevos, con un punto), y
+/// «Todos» al principio. Uno elegido filtra Suscripciones a ese canal, como la columna de canales de SmartTube.
+struct SubscribedChannelStrip: View {
+    let channels: [SubscribedChannel]
+    @Binding var selected: SubscribedChannel?
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 10) {
+                chip(title: String(localized: "Todos"), isSelected: selected == nil, help: String(localized: "Los videos nuevos de todas tus suscripciones")) {
+                    Image(systemName: "square.grid.2x2")
+                        .font(.system(size: 12, weight: .semibold))
+                        .frame(width: 26, height: 26)
+                } action: {
+                    selected = nil
+                }
+                ForEach(channels) { channel in
+                    chip(title: channel.title, isSelected: selected?.id == channel.id, hasNew: channel.hasNewContent,
+                         help: String(localized: "Ver solo los videos de \(channel.title)")) {
+                        ChannelAvatar(channel: GroupChannel(id: channel.id, title: channel.title,
+                                                            avatarURL: channel.thumbnails.best(forWidth: 52)?.url), size: 26)
+                    } action: {
+                        selected = channel
+                    }
+                    .contextMenu {
+                        Button("Ver solo sus videos", systemImage: "line.3.horizontal.decrease") { selected = channel }
+                        if let id = channel.channelId {
+                            Button("Abrir el canal", systemImage: "person.crop.square") {
+                                model.navigator.go(.channel(id: id, title: channel.title))
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 2)
+        }
+        .scrollIndicators(.never)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Canales de tus suscripciones")
+    }
+
+    private func chip<Icon: View>(title: String, isSelected: Bool, hasNew: Bool = false, help: String,
+                                  @ViewBuilder icon: () -> Icon, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                icon()
+                Text(title)
+                    .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
+                    .lineLimit(1)
+                if hasNew {
+                    Circle()
+                        .fill(.tint)
+                        .frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.leading, 4)
+            .padding(.trailing, 12)
+            .padding(.vertical, 4)
+            .background(isSelected ? AnyShapeStyle(.tint.opacity(0.28)) : AnyShapeStyle(.quaternary.opacity(0.6)), in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .help(help)
+        .accessibilityLabel(hasNew ? String(localized: "\(title), con videos nuevos") : title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

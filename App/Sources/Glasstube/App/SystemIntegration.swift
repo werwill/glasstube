@@ -17,6 +17,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         AppModel.current?.didFinishLaunching()
     }
 
+    /// La cola se escribe un momento después de cada cambio: lo pendiente se guarda ya.
+    func applicationWillTerminate(_ notification: Notification) {
+        AppModel.current?.queue.flush()
+    }
+
     // MARK: - URL
 
     /// `glasstube://…` y enlaces de YouTube abiertos con la app (`open -a Glasstube https://youtu.be/…`).

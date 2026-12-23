@@ -578,6 +578,19 @@ struct AudioMenu: View {
             if tracks.isEmpty {
                 Text("Cargando…").foregroundStyle(.secondary).padding(12)
             }
+            // Un video doblado puede traer más de veinte idiomas: con pocos, la lista a su tamaño; si no caben, con scroll.
+            ViewThatFits(in: .vertical) {
+                list(tracks)
+                ScrollView { list(tracks) }
+            }
+            .frame(maxHeight: 320)
+        }
+        .padding(8)
+        .frame(width: 280)
+    }
+
+    private func list(_ tracks: [MediaTrack]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
             ForEach(tracks) { track in
                 MenuRow(title: track.title, isSelected: track.isSelected) {
                     player.select(track)
@@ -585,8 +598,6 @@ struct AudioMenu: View {
                 }
             }
         }
-        .padding(8)
-        .frame(width: 280)
     }
 }
 

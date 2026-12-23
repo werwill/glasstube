@@ -136,7 +136,8 @@ final class AppModel {
     /// Grupos de canales y suscripciones de esta Mac (fase 5a). `-GTGruposEnMemoria`: sin leer ni escribir el archivo.
     let groups = ChannelGroupStore(fileURL: UserDefaults.standard.bool(forKey: "GTGruposEnMemoria") ? nil : ChannelGroupStore.defaultURL)
     let navigator = Navigator()
-    let queue = PlayQueue()
+    /// Se guarda entre sesiones (fase 7); con `-GTBibliotecaEnMemoria`, como la biblioteca, solo en memoria.
+    let queue = PlayQueue(fileURL: UserDefaults.standard.bool(forKey: "GTBibliotecaEnMemoria") ? nil : PlayQueue.defaultURL)
     let deArrow: DeArrowStore
     /// Control remoto desde el teléfono (Lounge) y Spotlight (fase 4).
     @ObservationIgnored private(set) var remote: RemoteControl!
@@ -434,15 +435,17 @@ final class AppModel {
 // MARK: - Modo TV (fase 5b)
 
 extension AppModel {
-    /// Entra al modo TV: la ventana pasa a pantalla completa (si no lo estaba), el puntero se esconde hasta que se mueva y
-    /// los controles de juego empiezan a contar como teclas.
+    /// Entra al modo TV: la ventana pasa a pantalla completa (si no lo estaba y el ajuste lo pide), el puntero se esconde
+    /// hasta que se mueva y los controles de juego empiezan a contar como teclas. `-GTTVSinPantallaCompleta` (capturas)
+    /// la deja en la ventana sin tocar el ajuste.
     func enterTVMode() {
         guard tvMode == nil else { return }
         let tv = TVMode(app: self)
         tv.controllers.window = { [weak self] in self?.mainWindow }
         tvMode = tv
         tv.controllers.start()
-        if let window = mainWindow, !window.styleMask.contains(.fullScreen), !UserDefaults.standard.bool(forKey: "GTTVSinPantallaCompleta") {
+        let wantsFullScreen = settings.tvFullScreen && !UserDefaults.standard.bool(forKey: "GTTVSinPantallaCompleta")
+        if let window = mainWindow, !window.styleMask.contains(.fullScreen), wantsFullScreen {
             tv.enteredFullScreen = true
             window.toggleFullScreen(nil)
         }

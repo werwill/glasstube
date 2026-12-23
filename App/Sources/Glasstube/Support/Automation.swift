@@ -13,6 +13,8 @@ import YTKit
 /// - `GTPlay`, `GTStartAt`: abre ese video al arrancar (`GTLive YES`: es un directo, va por HLS con `AVEngine`).
 /// - `GTKeepControls`: los controles del reproductor no se ocultan.
 /// - `GTPopover`: abre ese menú (quality, speed, captions, audio, more) unos segundos después de cargar.
+/// - `GTAudio`: `segundos:idioma,…` tras cargar (p. ej. `4:fr,9:es`): elige ese idioma como el menú «Pista de audio» y
+///   anota qué opciones tiene y cuál queda marcada.
 /// - `GTScrub`: muestra la burbuja del storyboard en ese segundo, como si el puntero estuviera sobre la barra.
 /// - `GTSponsorDemo`: `inicio-fin` en segundos; añade un tramo de patrocinio DE PRUEBA al video (solo para capturas).
 /// - `GTHidden`: oculta los controles al cargar (para la captura de la barra mínima).
@@ -194,7 +196,11 @@ final class Automation {
                     model.accounts.beginSignIn()
                 }
             }
-            if defaults.string(forKey: "GTPlay") == nil { scheduleKeys() }
+            if defaults.string(forKey: "GTPlay") == nil {
+                scheduleKeys()
+                // Sin video que abrir, `GTQueue` llena la cola al arrancar (fase 7: probar la cola guardada sin reproducir).
+                queueFromArguments()
+            }
             phase4(model)
             phase5a(model)
             phase5b(model)
@@ -315,6 +321,29 @@ final class Automation {
         model?.mainWindow?.makeKeyAndOrderFront(nil)
     }
 
+    /// `GTQueue id,id,…`: esos videos en la cola, como «Agregar a la cola»; el título y el canal salen de `next`. Si ya
+    /// había una cola guardada de la sesión anterior (fase 7), gana esa y se anota, para comprobarlo.
+    private func queueFromArguments() {
+        guard let ids = defaults.string(forKey: "GTQueue"), let model else { return }
+        guard model.queue.isEmpty else {
+            NSLog("Glasstube automation: la cola guardada ya tenía \(model.queue.items.map(\.title))")
+            return
+        }
+        Task {
+            for id in ids.split(separator: ",").map(String.init) {
+                var item = MediaItem(kind: .video, title: id, renderer: "automation")
+                item.videoId = id
+                if let meta = try? await model.service.metadata(videoId: id) {
+                    item.title = meta.title ?? id
+                    item.author = meta.author
+                    item.viewCountText = meta.shortViewCountText
+                }
+                model.queue.append(item)
+            }
+            NSLog("Glasstube automation: cola \(model.queue.items.map(\.title))")
+        }
+    }
+
     /// Lo que se pide al cargar un video (menú abierto, controles ocultos, teclas).
     func playerDidLoad(_ player: PlayerModel) {
         scheduleKeys()
@@ -332,6 +361,26 @@ final class Automation {
                 try? await Task.sleep(for: .seconds(4))
                 player.popover = popover
                 NSLog("Glasstube automation: menú = \(String(describing: player.popover))")
+            }
+        }
+        if let raw = defaults.string(forKey: "GTAudio") {
+            Task {
+                let start = Date()
+                @MainActor func note(_ when: String) {
+                    let tracks = player.status?.audioTracks ?? []
+                    NSLog("Glasstube automation: audio \(when): \(tracks.count) opciones, marcada [\(tracks.filter(\.isSelected).map(\.title).joined(separator: ", "))]")
+                }
+                for step in raw.split(separator: ",") {
+                    let parts = step.split(separator: ":", maxSplits: 1).map(String.init)
+                    guard parts.count == 2, let time = Double(parts[0]) else { continue }
+                    try? await Task.sleep(for: .seconds(max(0, time - Date().timeIntervalSince(start))))
+                    note("antes de \(parts[1])")
+                    guard let track = player.status?.audioTracks.first(where: { $0.language?.hasPrefix(parts[1]) == true }) else { continue }
+                    player.select(track)
+                    try? await Task.sleep(for: .seconds(3))
+                    note("tras \(parts[1])")
+                    NSLog("Glasstube automation: audio en %.1f s, estado %@", player.position, String(describing: player.status?.state))
+                }
             }
         }
         if defaults.bool(forKey: "GTHidden") {
@@ -356,22 +405,7 @@ final class Automation {
                 NSLog("Glasstube automation: 10 s después: panel \(String(describing: player.panelTab)), filas \(player.panelRowIDs.count), comentarios \(player.comments?.comments.count ?? -1), chat \(player.chat.map { "\($0.messages.count) mensajes, \($0.state)" } ?? "no")")
             }
         }
-        if let ids = defaults.string(forKey: "GTQueue"), let model, model.queue.isEmpty {
-            // Videos en la cola (`id,id,…`), como «Agregar a la cola»; el título y el canal salen de `next`.
-            Task {
-                for id in ids.split(separator: ",").map(String.init) {
-                    var item = MediaItem(kind: .video, title: id, renderer: "automation")
-                    item.videoId = id
-                    if let meta = try? await model.service.metadata(videoId: id) {
-                        item.title = meta.title ?? id
-                        item.author = meta.author
-                        item.viewCountText = meta.shortViewCountText
-                    }
-                    model.queue.append(item)
-                }
-                NSLog("Glasstube automation: cola \(model.queue.items.map(\.title))")
-            }
-        }
+        queueFromArguments()
         if defaults.object(forKey: "GTMini") != nil, !miniScheduled {
             miniScheduled = true
             Task {

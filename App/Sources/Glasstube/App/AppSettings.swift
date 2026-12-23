@@ -105,6 +105,11 @@ final class AppSettings {
     /// Guardar cada día un respaldo en la carpeta Glasstube de iCloud Drive (apagado por omisión; es de cada Mac).
     var iCloudBackup: Bool { didSet { save(iCloudBackup, "iCloudBackup") } }
 
+    // Modo TV (fase 7)
+    /// Al entrar al modo TV, pasar la ventana a pantalla completa (encendido por omisión). Es de cada Mac, como la tele
+    /// a la que está conectada: no va en el respaldo.
+    var tvFullScreen: Bool { didSet { save(tvFullScreen, "tvFullScreen") } }
+
     /// `defaults`: otro dominio en las pruebas, para no tocar los ajustes de esta Mac.
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -135,6 +140,7 @@ final class AppSettings {
         spotlightEnabled = Self.flag(d, "spotlightEnabled", true)
         checkForUpdates = Self.flag(d, "checkForUpdates", true)
         iCloudBackup = Self.flag(d, "iCloudBackup", false)
+        tvFullScreen = Self.flag(d, "tvFullScreen", true)
     }
 
     /// Booleano de `UserDefaults` con valor por omisión. `bool(forKey:)` entiende también "YES"/"NO" como texto, que es

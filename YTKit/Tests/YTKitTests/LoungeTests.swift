@@ -161,6 +161,77 @@ import Testing
         #expect(token?.token == "TOKEN_DE_PRUEBA")
         #expect(token?.expiration != nil)
         #expect(LoungeEndpoints.parseToken(Data(#"{"screens":[]}"#.utf8)) == nil)
+
+        // `generate_screen_id` con clave; la respuesta de antes (solo el id, en texto) ya no vale.
+        #expect(LoungeEndpoints.parseScreen(Data(#"{"screenId":"PANTALLA","screenIdSecret":"CLAVE+/="}"#.utf8))
+            == LoungeSecret(screenId: "PANTALLA", secret: "CLAVE+/="))
+        #expect(LoungeEndpoints.parseScreen(Data("PANTALLA".utf8)) == nil)
+        #expect(LoungeEndpoints.parseScreen(Data(#"{"screenId":"PANTALLA"}"#.utf8)) == nil)
+    }
+
+    // MARK: - La clave de la pantalla
+
+    /// La clave va en el canal, en los reportes y en el código, y no se guarda con la identidad (`UserDefaults`).
+    @Test func sendsTheScreenSecretEverywhere() async throws {
+        let network = FakeLoungeNetwork()
+        let store = MemoryLoungeIdentityStore(), secrets = MemoryLoungeSecretStore()
+        let screen = LoungeScreen(name: "Mac de prueba", store: store, secrets: secrets, transport: network, retryDelays: [0.01])
+        // Encender y pedir el código a la vez, como la app al vincular el primer teléfono: una sola pantalla.
+        await screen.start()
+        let code = try await screen.pairingCode()
+        #expect(code.digits == "123456789012")
+        // La red falsa corta la sesión al principio, y sin sesión los reportes no se mandan: se insiste hasta que uno sale.
+        for _ in 0..<200 where !network.posts.contains(where: { $0["req0__sc"] == "nowPlaying" }) {
+            await screen.send([.nowPlaying(nil)])
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        #expect(network.posts.contains { $0["req0__sc"] == "nowPlaying" })
+        await screen.stop()
+
+        #expect(network.requests.filter { $0.url!.absoluteString.contains("generate_screen_id") }.count == 1)
+        let binds = network.requests.filter { $0.url!.path.hasSuffix("/bc/bind") }
+        #expect(!binds.isEmpty)
+        for request in binds {
+            #expect(request.query("screenIdSecret") == "CLAVE+DE/PRUEBA=")
+            #expect(request.query("enforce_screen_id_secret_validation") == "true")
+            // Sin codificar, el servidor leería el `+` como un espacio.
+            #expect(request.url!.absoluteString.contains("CLAVE%2BDE%2FPRUEBA%3D"))
+        }
+        let pairing = network.posts.first { $0["access_type"] == "permanent" }
+        #expect(pairing?["screenIdSecret"] == "CLAVE+DE/PRUEBA=")
+        #expect(pairing?["screen_id"] == "PANTALLA_DE_PRUEBA")
+
+        #expect(try secrets.load() == LoungeSecret(screenId: "PANTALLA_DE_PRUEBA", secret: "CLAVE+DE/PRUEBA="))
+        let saved = String(decoding: try JSONEncoder().encode(store.load()), as: UTF8.self)
+        #expect(!saved.contains("CLAVE"))
+    }
+
+    /// Con la clave guardada se usa la misma pantalla. Una pantalla de antes (sin clave) o con la clave de otra se cambia.
+    @Test func reusesTheScreenOnlyWithItsSecret() async throws {
+        func created(_ identity: LoungeIdentity, _ secret: LoungeSecret?) async throws -> (count: Int, screenId: String?) {
+            let network = FakeLoungeNetwork()
+            let store = MemoryLoungeIdentityStore(identity)
+            let screen = LoungeScreen(name: "Mac", store: store, secrets: MemoryLoungeSecretStore(secret), transport: network, retryDelays: [0.01])
+            _ = try await screen.pairingCode()
+            return (network.requests.filter { $0.url!.absoluteString.contains("generate_screen_id") }.count, store.load()?.screenId)
+        }
+        let old = LoungeIdentity(screenId: "PANTALLA_VIEJA", deviceId: "equipo")
+        let same = try await created(old, LoungeSecret(screenId: "PANTALLA_VIEJA", secret: "S"))
+        #expect(same.count == 0 && same.screenId == "PANTALLA_VIEJA")
+        let without = try await created(old, nil)
+        #expect(without.count == 1 && without.screenId == "PANTALLA_DE_PRUEBA")
+        let other = try await created(old, LoungeSecret(screenId: "OTRA", secret: "S"))
+        #expect(other.count == 1 && other.screenId == "PANTALLA_DE_PRUEBA")
+    }
+
+    /// Si el Llavero no deja leer la clave, la pantalla de esta vez es provisional: la vinculada queda como estaba.
+    @Test func aDeniedKeychainKeepsTheLinkedScreen() async throws {
+        let store = MemoryLoungeIdentityStore(LoungeIdentity(screenId: "PANTALLA_VINCULADA", deviceId: "equipo"))
+        let secrets = DeniedSecretStore()
+        let screen = LoungeScreen(name: "Mac", store: store, secrets: secrets, transport: FakeLoungeNetwork(), retryDelays: [0.01])
+        #expect(try await screen.pairingCode().digits == "123456789012")
+        #expect(store.load()?.screenId == "PANTALLA_VINCULADA")
+        #expect(secrets.reads == 1 && secrets.writes == 0)
     }
 
     // MARK: - Sesión completa con una red falsa
@@ -219,6 +290,20 @@ import Testing
 
 // MARK: - Apoyo
 
+private final class DeniedSecretStore: LoungeSecretStore, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _reads = 0, _writes = 0
+    var reads: Int { lock.withLock { _reads } }
+    var writes: Int { lock.withLock { _writes } }
+
+    func load() throws -> LoungeSecret? {
+        lock.withLock { _reads += 1 }
+        throw YTKitError.badResponse("permiso negado")
+    }
+    func save(_ secret: LoungeSecret) throws { lock.withLock { _writes += 1 } }
+    func delete() throws {}
+}
+
 private actor EventRecorder {
     private(set) var events: [LoungeEvent] = []
     func add(_ event: LoungeEvent) { events.append(event) }
@@ -269,7 +354,9 @@ private final class FakeLoungeNetwork: LoungeTransport, @unchecked Sendable {
         let body = request.httpBody.map { String(decoding: $0, as: UTF8.self) } ?? ""
         let reply: String = lock.withLock {
             _requests.append(request)
-            if url.contains("generate_screen_id") { return "PANTALLA_DE_PRUEBA" }
+            if url.contains("generate_screen_id") {
+                return #"{"screenId":"PANTALLA_DE_PRUEBA","screenIdSecret":"CLAVE+DE/PRUEBA="}"#
+            }
             if url.contains("get_lounge_token_batch") {
                 return #"{"screens":[{"screenId":"PANTALLA_DE_PRUEBA","loungeToken":"TOKEN_DE_PRUEBA","expiration":1793468221663}]}"#
             }
@@ -283,6 +370,7 @@ private final class FakeLoungeNetwork: LoungeTransport, @unchecked Sendable {
                 if parts.count == 2 { fields[parts[0]] = parts[1] }
             }
             _posts.append(fields)
+            if url.contains("get_pairing_code") { return "123456789012" }
             return "8\n[1,5,0]\n"
         }
         return (Data(reply.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)

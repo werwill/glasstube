@@ -1,0 +1,1628 @@
+{
+ "continuationContents": {
+  "tvSurfaceContentContinuation": {
+   "content": {
+    "gridRenderer": {
+     "items": [
+      {
+       "tileRenderer": {
+        "contentId": "PRUEBA00001",
+        "contentType": "TILE_CONTENT_TYPE_VIDEO",
+        "header": {
+         "tileHeaderRenderer": {
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00001/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "thumbnailOverlays": [
+           {
+            "thumbnailOverlayTimeStatusRenderer": {
+             "style": "DEFAULT",
+             "text": {
+              "simpleText": "37:24"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "metadata": {
+         "tileMetadataRenderer": {
+          "lines": [
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Canal de prueba 15"
+                  }
+                 ]
+                }
+               }
+              }
+             ]
+            }
+           },
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "badge": {
+                 "metadataBadgeRenderer": {
+                  "label": "4K",
+                  "style": "BADGE_STYLE_TYPE_SIMPLE"
+                 }
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "118 k vistas"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "•"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "hace 1 día"
+                }
+               }
+              }
+             ]
+            }
+           }
+          ],
+          "title": {
+           "simpleText": "Canal de prueba 42"
+          }
+         }
+        },
+        "onFocusCommand": {
+         "startInlinePlaybackCommand": {
+          "blockAdoption": true,
+          "caption": false,
+          "delayMs": 3000,
+          "durationMs": 40000,
+          "muted": false,
+          "playbackEndpoint": {
+           "watchEndpoint": {
+            "videoId": "PRUEBA00001"
+           }
+          },
+          "restartPlaybackBeforeSeconds": 10,
+          "resumeVideo": true
+         }
+        },
+        "onLongPressCommand": {
+         "showMenuCommand": {
+          "contentId": "PRUEBA00001",
+          "menu": {
+           "menuRenderer": {
+            "items": [
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "watchEndpoint": {
+                 "videoId": "PRUEBA00001"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Reproducir"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "playlistEditEndpoint": {
+                 "actions": [
+                  {
+                   "action": "ACTION_ADD_VIDEO",
+                   "addedVideoId": "PRUEBA00001"
+                  }
+                 ],
+                 "playlistId": "WL"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en Ver más tarde"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "addToPlaylistEndpoint": {
+                 "videoId": "PRUEBA00001"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en una playlist"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "browseEndpoint": {
+                 "browseId": "UCPRUEBA0000000000000001"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ir al canal"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "feedbackEndpoint": {
+                 "actions": [
+                  {
+                   "replaceEnclosingAction": {
+                    "item": {
+                     "notificationMultiActionRenderer": {
+                      "buttons": [
+                       {
+                        "buttonRenderer": {
+                         "serviceEndpoint": {
+                          "undoFeedbackEndpoint": {
+                           "actions": [
+                            {
+                             "undoFeedbackAction": {
+                              "hack": true,
+                              "targetId": "PRUEBA00001"
+                             }
+                            }
+                           ]
+                          }
+                         },
+                         "text": {
+                          "simpleText": "Deshacer"
+                         }
+                        }
+                       }
+                      ],
+                      "responseText": {
+                       "runs": [
+                        {
+                         "text": "Se ocultó el video del feed."
+                        }
+                       ]
+                      }
+                     }
+                    },
+                    "targetId": "PRUEBA00001"
+                   }
+                  }
+                 ],
+                 "feedbackToken": "TOKEN_DE_PRUEBA_feedbackToken_42",
+                 "uiActions": {
+                  "hideEnclosingContainer": true
+                 }
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ocultar"
+                 }
+                ]
+               }
+              }
+             }
+            ]
+           }
+          },
+          "subtitle": {
+           "simpleText": "Canal de prueba 15 • @canaldeprueba1"
+          },
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00001/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "title": {
+           "simpleText": "Canal de prueba 42"
+          }
+         }
+        },
+        "onSelectCommand": {
+         "watchEndpoint": {
+          "videoId": "PRUEBA00001"
+         }
+        },
+        "style": "TILE_STYLE_YTLR_DEFAULT"
+       }
+      },
+      {
+       "tileRenderer": {
+        "contentId": "PRUEBA00002",
+        "contentType": "TILE_CONTENT_TYPE_VIDEO",
+        "header": {
+         "tileHeaderRenderer": {
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00002/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "thumbnailOverlays": [
+           {
+            "thumbnailOverlayTimeStatusRenderer": {
+             "style": "DEFAULT",
+             "text": {
+              "simpleText": "31:25"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "metadata": {
+         "tileMetadataRenderer": {
+          "lines": [
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Canal de prueba 2"
+                  }
+                 ]
+                }
+               }
+              }
+             ]
+            }
+           },
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "badge": {
+                 "metadataBadgeRenderer": {
+                  "label": "4K",
+                  "style": "BADGE_STYLE_TYPE_SIMPLE"
+                 }
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "8.8 K vistas"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "•"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "hace 10 horas"
+                }
+               }
+              }
+             ]
+            }
+           }
+          ],
+          "title": {
+           "simpleText": "Canal de prueba 167"
+          }
+         }
+        },
+        "onFocusCommand": {
+         "commandExecutorCommand": {
+          "commands": [
+           {
+            "startInlinePlaybackCommand": {
+             "blockAdoption": true,
+             "caption": false,
+             "delayMs": 3000,
+             "durationMs": 40000,
+             "muted": false,
+             "playbackEndpoint": {
+              "watchEndpoint": {
+               "videoId": "PRUEBA00002"
+              }
+             },
+             "restartPlaybackBeforeSeconds": 10,
+             "resumeVideo": true
+            }
+           },
+           {
+            "showHintCommand": {
+             "shouldShowHint": true
+            }
+           }
+          ]
+         }
+        },
+        "onLongPressCommand": {
+         "showMenuCommand": {
+          "contentId": "PRUEBA00002",
+          "menu": {
+           "menuRenderer": {
+            "items": [
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "watchEndpoint": {
+                 "videoId": "PRUEBA00002"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Reproducir"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "playlistEditEndpoint": {
+                 "actions": [
+                  {
+                   "action": "ACTION_ADD_VIDEO",
+                   "addedVideoId": "PRUEBA00002"
+                  }
+                 ],
+                 "playlistId": "WL"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en Ver más tarde"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "addToPlaylistEndpoint": {
+                 "videoId": "PRUEBA00002"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en una playlist"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "browseEndpoint": {
+                 "browseId": "UCPRUEBA0000000000000002"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ir al canal"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "feedbackEndpoint": {
+                 "actions": [
+                  {
+                   "replaceEnclosingAction": {
+                    "item": {
+                     "notificationMultiActionRenderer": {
+                      "buttons": [
+                       {
+                        "buttonRenderer": {
+                         "serviceEndpoint": {
+                          "undoFeedbackEndpoint": {
+                           "actions": [
+                            {
+                             "undoFeedbackAction": {
+                              "hack": true,
+                              "targetId": "PRUEBA00002"
+                             }
+                            }
+                           ]
+                          }
+                         },
+                         "text": {
+                          "simpleText": "Deshacer"
+                         }
+                        }
+                       }
+                      ],
+                      "responseText": {
+                       "runs": [
+                        {
+                         "text": "Se ocultó el video del feed."
+                        }
+                       ]
+                      }
+                     }
+                    },
+                    "targetId": "PRUEBA00002"
+                   }
+                  }
+                 ],
+                 "feedbackToken": "TOKEN_DE_PRUEBA_feedbackToken_43",
+                 "uiActions": {
+                  "hideEnclosingContainer": true
+                 }
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ocultar"
+                 }
+                ]
+               }
+              }
+             }
+            ]
+           }
+          },
+          "subtitle": {
+           "simpleText": "Canal de prueba 2 • @canaldeprueba2"
+          },
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00002/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "title": {
+           "simpleText": "Canal de prueba 167"
+          }
+         }
+        },
+        "onSelectCommand": {
+         "watchEndpoint": {
+          "videoId": "PRUEBA00002"
+         }
+        },
+        "style": "TILE_STYLE_YTLR_DEFAULT"
+       }
+      },
+      {
+       "tileRenderer": {
+        "contentId": "PRUEBA00003",
+        "contentType": "TILE_CONTENT_TYPE_VIDEO",
+        "header": {
+         "tileHeaderRenderer": {
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00003/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "thumbnailOverlays": [
+           {
+            "thumbnailOverlayTimeStatusRenderer": {
+             "style": "DEFAULT",
+             "text": {
+              "simpleText": "12:19"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "metadata": {
+         "tileMetadataRenderer": {
+          "lines": [
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Canal de prueba 186"
+                  }
+                 ]
+                }
+               }
+              }
+             ]
+            }
+           },
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "103 k vistas"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "•"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "hace 9 horas"
+                }
+               }
+              }
+             ]
+            }
+           }
+          ],
+          "title": {
+           "simpleText": "Canal de prueba 99"
+          }
+         }
+        },
+        "onFocusCommand": {
+         "startInlinePlaybackCommand": {
+          "blockAdoption": true,
+          "caption": false,
+          "delayMs": 3000,
+          "durationMs": 40000,
+          "muted": false,
+          "playbackEndpoint": {
+           "watchEndpoint": {
+            "videoId": "PRUEBA00003"
+           }
+          },
+          "restartPlaybackBeforeSeconds": 10,
+          "resumeVideo": true
+         }
+        },
+        "onLongPressCommand": {
+         "showMenuCommand": {
+          "contentId": "PRUEBA00003",
+          "menu": {
+           "menuRenderer": {
+            "items": [
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "watchEndpoint": {
+                 "videoId": "PRUEBA00003"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Reproducir"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "playlistEditEndpoint": {
+                 "actions": [
+                  {
+                   "action": "ACTION_ADD_VIDEO",
+                   "addedVideoId": "PRUEBA00003"
+                  }
+                 ],
+                 "playlistId": "WL"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en Ver más tarde"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "addToPlaylistEndpoint": {
+                 "videoId": "PRUEBA00003"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en una playlist"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "browseEndpoint": {
+                 "browseId": "UCPRUEBA0000000000000003"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ir al canal"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "feedbackEndpoint": {
+                 "actions": [
+                  {
+                   "replaceEnclosingAction": {
+                    "item": {
+                     "notificationMultiActionRenderer": {
+                      "buttons": [
+                       {
+                        "buttonRenderer": {
+                         "serviceEndpoint": {
+                          "undoFeedbackEndpoint": {
+                           "actions": [
+                            {
+                             "undoFeedbackAction": {
+                              "hack": true,
+                              "targetId": "PRUEBA00003"
+                             }
+                            }
+                           ]
+                          }
+                         },
+                         "text": {
+                          "simpleText": "Deshacer"
+                         }
+                        }
+                       }
+                      ],
+                      "responseText": {
+                       "runs": [
+                        {
+                         "text": "Se ocultó el video del feed."
+                        }
+                       ]
+                      }
+                     }
+                    },
+                    "targetId": "PRUEBA00003"
+                   }
+                  }
+                 ],
+                 "feedbackToken": "TOKEN_DE_PRUEBA_feedbackToken_44",
+                 "uiActions": {
+                  "hideEnclosingContainer": true
+                 }
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ocultar"
+                 }
+                ]
+               }
+              }
+             }
+            ]
+           }
+          },
+          "subtitle": {
+           "simpleText": "Canal de prueba 186 • @canaldeprueba3"
+          },
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00003/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "title": {
+           "simpleText": "Canal de prueba 99"
+          }
+         }
+        },
+        "onSelectCommand": {
+         "watchEndpoint": {
+          "videoId": "PRUEBA00003"
+         }
+        },
+        "style": "TILE_STYLE_YTLR_DEFAULT"
+       }
+      },
+      {
+       "tileRenderer": {
+        "contentId": "PRUEBA00004",
+        "contentType": "TILE_CONTENT_TYPE_VIDEO",
+        "header": {
+         "tileHeaderRenderer": {
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00004/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "thumbnailOverlays": [
+           {
+            "thumbnailOverlayTimeStatusRenderer": {
+             "style": "DEFAULT",
+             "text": {
+              "simpleText": "16:56"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "metadata": {
+         "tileMetadataRenderer": {
+          "lines": [
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Canal de prueba 72"
+                  }
+                 ]
+                }
+               }
+              }
+             ]
+            }
+           },
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "badge": {
+                 "metadataBadgeRenderer": {
+                  "label": "4K",
+                  "style": "BADGE_STYLE_TYPE_SIMPLE"
+                 }
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "64 k vistas"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "•"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "hace 9 horas"
+                }
+               }
+              }
+             ]
+            }
+           }
+          ],
+          "title": {
+           "simpleText": "Canal de prueba 101"
+          }
+         }
+        },
+        "onFocusCommand": {
+         "startInlinePlaybackCommand": {
+          "blockAdoption": true,
+          "caption": false,
+          "delayMs": 3000,
+          "durationMs": 40000,
+          "muted": false,
+          "playbackEndpoint": {
+           "watchEndpoint": {
+            "videoId": "PRUEBA00004"
+           }
+          },
+          "restartPlaybackBeforeSeconds": 10,
+          "resumeVideo": true
+         }
+        },
+        "onLongPressCommand": {
+         "showMenuCommand": {
+          "contentId": "PRUEBA00004",
+          "menu": {
+           "menuRenderer": {
+            "items": [
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "watchEndpoint": {
+                 "videoId": "PRUEBA00004"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Reproducir"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "playlistEditEndpoint": {
+                 "actions": [
+                  {
+                   "action": "ACTION_ADD_VIDEO",
+                   "addedVideoId": "PRUEBA00004"
+                  }
+                 ],
+                 "playlistId": "WL"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en Ver más tarde"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "addToPlaylistEndpoint": {
+                 "videoId": "PRUEBA00004"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en una playlist"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "browseEndpoint": {
+                 "browseId": "UCPRUEBA0000000000000004"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ir al canal"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "feedbackEndpoint": {
+                 "actions": [
+                  {
+                   "replaceEnclosingAction": {
+                    "item": {
+                     "notificationMultiActionRenderer": {
+                      "buttons": [
+                       {
+                        "buttonRenderer": {
+                         "serviceEndpoint": {
+                          "undoFeedbackEndpoint": {
+                           "actions": [
+                            {
+                             "undoFeedbackAction": {
+                              "hack": true,
+                              "targetId": "PRUEBA00004"
+                             }
+                            }
+                           ]
+                          }
+                         },
+                         "text": {
+                          "simpleText": "Deshacer"
+                         }
+                        }
+                       }
+                      ],
+                      "responseText": {
+                       "runs": [
+                        {
+                         "text": "Se ocultó el video del feed."
+                        }
+                       ]
+                      }
+                     }
+                    },
+                    "targetId": "PRUEBA00004"
+                   }
+                  }
+                 ],
+                 "feedbackToken": "TOKEN_DE_PRUEBA_feedbackToken_45",
+                 "uiActions": {
+                  "hideEnclosingContainer": true
+                 }
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ocultar"
+                 }
+                ]
+               }
+              }
+             }
+            ]
+           }
+          },
+          "subtitle": {
+           "simpleText": "Canal de prueba 72 • @canaldeprueba4"
+          },
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00004/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "title": {
+           "simpleText": "Canal de prueba 101"
+          }
+         }
+        },
+        "onSelectCommand": {
+         "watchEndpoint": {
+          "videoId": "PRUEBA00004"
+         }
+        },
+        "style": "TILE_STYLE_YTLR_DEFAULT"
+       }
+      },
+      {
+       "tileRenderer": {
+        "contentId": "PRUEBA00005",
+        "contentType": "TILE_CONTENT_TYPE_VIDEO",
+        "header": {
+         "tileHeaderRenderer": {
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00005/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "thumbnailOverlays": [
+           {
+            "thumbnailOverlayTimeStatusRenderer": {
+             "style": "DEFAULT",
+             "text": {
+              "simpleText": "21:44"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "metadata": {
+         "tileMetadataRenderer": {
+          "lines": [
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Canal de prueba 113"
+                  }
+                 ]
+                }
+               }
+              }
+             ]
+            }
+           },
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "badge": {
+                 "metadataBadgeRenderer": {
+                  "label": "4K",
+                  "style": "BADGE_STYLE_TYPE_SIMPLE"
+                 }
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "157 k vistas"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "•"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "hace 6 horas"
+                }
+               }
+              }
+             ]
+            }
+           }
+          ],
+          "title": {
+           "simpleText": "Canal de prueba 14"
+          }
+         }
+        },
+        "onFocusCommand": {
+         "startInlinePlaybackCommand": {
+          "blockAdoption": true,
+          "caption": false,
+          "delayMs": 3000,
+          "durationMs": 40000,
+          "muted": false,
+          "playbackEndpoint": {
+           "watchEndpoint": {
+            "videoId": "PRUEBA00005"
+           }
+          },
+          "restartPlaybackBeforeSeconds": 10,
+          "resumeVideo": true
+         }
+        },
+        "onLongPressCommand": {
+         "showMenuCommand": {
+          "contentId": "PRUEBA00005",
+          "menu": {
+           "menuRenderer": {
+            "items": [
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "watchEndpoint": {
+                 "videoId": "PRUEBA00005"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Reproducir"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "playlistEditEndpoint": {
+                 "actions": [
+                  {
+                   "action": "ACTION_ADD_VIDEO",
+                   "addedVideoId": "PRUEBA00005"
+                  }
+                 ],
+                 "playlistId": "WL"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en Ver más tarde"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "addToPlaylistEndpoint": {
+                 "videoId": "PRUEBA00005"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en una playlist"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "browseEndpoint": {
+                 "browseId": "UCPRUEBA0000000000000005"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ir al canal"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "feedbackEndpoint": {
+                 "actions": [
+                  {
+                   "replaceEnclosingAction": {
+                    "item": {
+                     "notificationMultiActionRenderer": {
+                      "buttons": [
+                       {
+                        "buttonRenderer": {
+                         "serviceEndpoint": {
+                          "undoFeedbackEndpoint": {
+                           "actions": [
+                            {
+                             "undoFeedbackAction": {
+                              "hack": true,
+                              "targetId": "PRUEBA00005"
+                             }
+                            }
+                           ]
+                          }
+                         },
+                         "text": {
+                          "simpleText": "Deshacer"
+                         }
+                        }
+                       }
+                      ],
+                      "responseText": {
+                       "runs": [
+                        {
+                         "text": "Se ocultó el video del feed."
+                        }
+                       ]
+                      }
+                     }
+                    },
+                    "targetId": "PRUEBA00005"
+                   }
+                  }
+                 ],
+                 "feedbackToken": "TOKEN_DE_PRUEBA_feedbackToken_46",
+                 "uiActions": {
+                  "hideEnclosingContainer": true
+                 }
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ocultar"
+                 }
+                ]
+               }
+              }
+             }
+            ]
+           }
+          },
+          "subtitle": {
+           "simpleText": "Canal de prueba 113 • @canaldeprueba5"
+          },
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00005/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "title": {
+           "simpleText": "Canal de prueba 14"
+          }
+         }
+        },
+        "onSelectCommand": {
+         "watchEndpoint": {
+          "videoId": "PRUEBA00005"
+         }
+        },
+        "style": "TILE_STYLE_YTLR_DEFAULT"
+       }
+      },
+      {
+       "tileRenderer": {
+        "contentId": "PRUEBA00006",
+        "contentType": "TILE_CONTENT_TYPE_VIDEO",
+        "header": {
+         "tileHeaderRenderer": {
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00006/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "thumbnailOverlays": [
+           {
+            "thumbnailOverlayTimeStatusRenderer": {
+             "style": "DEFAULT",
+             "text": {
+              "simpleText": "19:19"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "metadata": {
+         "tileMetadataRenderer": {
+          "lines": [
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "runs": [
+                  {
+                   "text": "Canal de prueba 122"
+                  }
+                 ]
+                }
+               }
+              }
+             ]
+            }
+           },
+           {
+            "lineRenderer": {
+             "items": [
+              {
+               "lineItemRenderer": {
+                "badge": {
+                 "metadataBadgeRenderer": {
+                  "label": "4K",
+                  "style": "BADGE_STYLE_TYPE_SIMPLE"
+                 }
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "310 k vistas"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "•"
+                }
+               }
+              },
+              {
+               "lineItemRenderer": {
+                "text": {
+                 "simpleText": "hace 2 días"
+                }
+               }
+              }
+             ]
+            }
+           }
+          ],
+          "title": {
+           "simpleText": "Canal de prueba 9"
+          }
+         }
+        },
+        "onFocusCommand": {
+         "startInlinePlaybackCommand": {
+          "blockAdoption": true,
+          "caption": false,
+          "delayMs": 3000,
+          "durationMs": 40000,
+          "muted": false,
+          "playbackEndpoint": {
+           "watchEndpoint": {
+            "videoId": "PRUEBA00006"
+           }
+          },
+          "restartPlaybackBeforeSeconds": 10,
+          "resumeVideo": true
+         }
+        },
+        "onLongPressCommand": {
+         "showMenuCommand": {
+          "contentId": "PRUEBA00006",
+          "menu": {
+           "menuRenderer": {
+            "items": [
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "watchEndpoint": {
+                 "videoId": "PRUEBA00006"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Reproducir"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "playlistEditEndpoint": {
+                 "actions": [
+                  {
+                   "action": "ACTION_ADD_VIDEO",
+                   "addedVideoId": "PRUEBA00006"
+                  }
+                 ],
+                 "playlistId": "WL"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en Ver más tarde"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "addToPlaylistEndpoint": {
+                 "videoId": "PRUEBA00006"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Guardar en una playlist"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuNavigationItemRenderer": {
+               "navigationEndpoint": {
+                "browseEndpoint": {
+                 "browseId": "UCPRUEBA0000000000000006"
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ir al canal"
+                 }
+                ]
+               }
+              }
+             },
+             {
+              "menuServiceItemRenderer": {
+               "serviceEndpoint": {
+                "feedbackEndpoint": {
+                 "actions": [
+                  {
+                   "replaceEnclosingAction": {
+                    "item": {
+                     "notificationMultiActionRenderer": {
+                      "buttons": [
+                       {
+                        "buttonRenderer": {
+                         "serviceEndpoint": {
+                          "undoFeedbackEndpoint": {
+                           "actions": [
+                            {
+                             "undoFeedbackAction": {
+                              "hack": true,
+                              "targetId": "PRUEBA00006"
+                             }
+                            }
+                           ]
+                          }
+                         },
+                         "text": {
+                          "simpleText": "Deshacer"
+                         }
+                        }
+                       }
+                      ],
+                      "responseText": {
+                       "runs": [
+                        {
+                         "text": "Se ocultó el video del feed."
+                        }
+                       ]
+                      }
+                     }
+                    },
+                    "targetId": "PRUEBA00006"
+                   }
+                  }
+                 ],
+                 "feedbackToken": "TOKEN_DE_PRUEBA_feedbackToken_47",
+                 "uiActions": {
+                  "hideEnclosingContainer": true
+                 }
+                }
+               },
+               "text": {
+                "runs": [
+                 {
+                  "text": "Ocultar"
+                 }
+                ]
+               }
+              }
+             }
+            ]
+           }
+          },
+          "subtitle": {
+           "simpleText": "Canal de prueba 122 • @canaldeprueba6"
+          },
+          "thumbnail": {
+           "thumbnails": [
+            {
+             "height": 480,
+             "url": "https://i.ytimg.com/vi/PRUEBA00006/sddefault.jpg",
+             "width": 640
+            }
+           ]
+          },
+          "title": {
+           "simpleText": "Canal de prueba 9"
+          }
+         }
+        },
+        "onSelectCommand": {
+         "watchEndpoint": {
+          "videoId": "PRUEBA00006"
+         }
+        },
+        "style": "TILE_STYLE_YTLR_DEFAULT"
+       }
+      }
+     ],
+     "continuations": [
+      {
+       "nextContinuationData": {
+        "continuation": "TOKEN_DE_PRUEBA_continuation_canal"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

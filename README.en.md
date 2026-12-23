@@ -108,12 +108,11 @@ If you sign in to YouTube, macOS also asks whether Glasstube may use the Keychai
 ### Updates
 
 **From 0.6 on, with [Sparkle](https://sparkle-project.org).** Once a day Glasstube reads the list of Mac releases
-(`appcast.xml`, in this repository) and, if there is a new one, shows its notes with **Instalar actualización** (Install
-update): it downloads it from GitHub Releases, installs it and reopens, without going through Gatekeeper again. Each
-release is signed with an EdDSA key and with the same certificate as the one you have; if anything doesn't match, it
-isn't installed. It is also in **Glasstube › Buscar actualizaciones…** (Check for updates). In **Ajustes › General ›
-Actualizaciones** you can turn the daily check off or let it download and install updates on its own. Your settings,
-history and session stay.
+(`appcast.xml`, in this repository) and, if there is a new one, shows its notes with **Install Update**: it downloads it
+from GitHub Releases, installs it and reopens, without going through Gatekeeper again. Each release is signed with an
+EdDSA key and with the same certificate as the one you have; if anything doesn't match, it isn't installed. It is also
+in **Glasstube › Check for Updates…**. In **Settings › General › Updates** you can turn the daily check off or let it
+download and install updates on its own. Your settings, history and session stay.
 
 **Up to 0.5** there was no Sparkle: the app shows a notice in the bottom-right corner (it checks GitHub's
 `releases/latest` at most once a day) and **Descargar** opens the release page. Download the 0.6 `.dmg` once; from then
@@ -184,20 +183,21 @@ What follows is the Mac app; the Windows one has part of it (see [Windows](#wind
 - **Player:** up to 2160p60 with VP9, AV1 (hardware-decoded from the M3 on) and H.264. Quality, speed, subtitles and
   audio track. Chapters and storyboard thumbnails on the scrubber. It resumes where you left off.
 - **Side panel:** description, chapters, comments with replies, live chat and suggestions. There is also a floating
-  mini player and a queue with autoplay.
+  mini player and a queue with autoplay, which is still there when you reopen the app.
 - **Community:** [SponsorBlock](https://sponsor.ajay.app) to skip sponsors, [DeArrow](https://dearrow.ajay.app) for
   less clickbaity titles and thumbnails, and [Return YouTube Dislike](https://returnyoutubedislike.com).
 - **Your account:** sign in with a code, like on a TV. Multiple accounts and brand accounts, likes, subscriptions,
-  playlists and Watch Later. Sessions are stored in the Keychain.
+  playlists and Watch Later. Sessions are stored in the Keychain. Subscriptions lists your channels at the top, with a
+  dot on the ones with new videos, like SmartTube's channel column: pick one to see only its videos.
 - **Control from your phone:** pair the YouTube app on your phone with a TV code or a QR code, then pick videos,
   pause, seek and change the volume or subtitles from it.
 - **macOS:** `glasstube://` links, paste (⌘V) or drop YouTube links, "Open in Glasstube" in the Services menu,
   Spotlight, a Dock menu, Now Playing and media keys. YouTube-style shortcuts (K, J/L, F, C, M, 0–9) and light or dark
   appearance.
-
 - **TV mode:** for a Mac hooked up to a TV. Full screen with rows of big cards, like SmartTube's Leanback, driven only
   by the arrows, Return and Esc: from the keyboard, a game controller or the d-pad in the YouTube app on your phone.
-  Enter it from **Visualización › Entrar en el modo TV** (View, ⌃⌘T) and leave with Esc.
+  Enter it from **View › Enter TV Mode** (⌃⌘T) and leave with Esc. To keep it in the window instead of full screen,
+  turn off **Settings › Interface › Go full screen when entering**.
 - **Backup:** a ZIP with your groups, Mac subscriptions, blocked channels, history with positions, the queue and the
   settings, never your session or anything from the Keychain. Save it wherever you like or, daily, to iCloud Drive. It
   also imports a SmartTube backup and exports groups for PocketTube and subscriptions for NewPipe.
@@ -289,9 +289,10 @@ Each package has technical notes, in Spanish: [YTKit/NOTAS.md](YTKit/NOTAS.md),
 
 ### The Keychain asks for permission after every build
 
-Glasstube keeps your sessions in the Keychain, in the `mx.glasstube.cuentas` item. With ad hoc signing, macOS
-identifies the app by the hash of its binary, which changes with every build, so the Keychain asks again. The fix is
-to sign with your own certificate, which stays the same across builds:
+Glasstube keeps your sessions in the Keychain, in the `mx.glasstube.cuentas` item, and the phone remote key, if you use
+it, in `mx.glasstube.remoto`. With ad hoc signing, macOS identifies the app by the hash of its binary, which changes
+with every build, so the Keychain asks again. The fix is to sign with your own certificate, which stays the same across
+builds:
 
 1. Open **Keychain Access** (⌘ Space, "Keychain Access").
 2. Choose **Keychain Access › Certificate Assistant › Create a Certificate…**

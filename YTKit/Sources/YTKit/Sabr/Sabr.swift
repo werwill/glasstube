@@ -41,6 +41,20 @@ public struct SabrFormatID: Hashable, Sendable, CustomStringConvertible {
     public var description: String { "\(itag)" + (xtags.map { " [\($0)]" } ?? "") }
 }
 
+/// Un formato para la sesión: el itag y sus `xtags`. Los idiomas de un video doblado comparten el itag y solo cambian en
+/// los `xtags` (`acont=dubbed`, `lang=…`).
+struct SabrTrackKey: Hashable {
+    var itag: Int
+    var xtags: String
+
+    init(_ id: SabrFormatID) {
+        itag = id.itag
+        xtags = id.xtags ?? ""
+    }
+
+    init(_ format: StreamFormat) { self.init(SabrFormatID(format: format)) }
+}
+
 /// PoToken del cliente TV (ver `PoTokenWebViewProvider.mintTV`).
 public protocol TVPoTokenSource: Sendable {
     func tvPoToken(tv: ClientProfile) async throws -> (result: PoTokenResult, livingRoomPoTokenId: String)
@@ -421,7 +435,7 @@ public final class SabrSession {
     private var contextsToSend: Set<Int> = []
     private var tracks: [Int: SabrTrack] = [:]
     /// Formatos que se dejaron al cambiar de calidad (no se declaran al servidor).
-    private var retired: [Int: SabrTrack] = [:]
+    private var retired: [SabrTrackKey: SabrTrack] = [:]
     /// Segmentos de la respuesta en curso, por `header_id` (los ids valen solo dentro de una respuesta).
     private var partial: [UInt64: PartialSegment] = [:]
     private var requestNumber = 0
@@ -604,10 +618,11 @@ public final class SabrSession {
     /// no pedido, no sirve: es del mismo tipo que el nuevo y el servidor deja de mandar video (respuestas vacías con
     /// backoff de 2 s). Su segmento de inicio se guarda por si se vuelve a él.
     public func switchFormat(to format: StreamFormat) {
-        guard format.kind != .muxed, let old = format.kind == .video ? video : audio, old.id.itag != format.itag else { return }
+        guard format.kind != .muxed, let old = format.kind == .video ? video : audio, let oldFormat = old.format,
+              SabrTrackKey(oldFormat) != SabrTrackKey(format) else { return }
         tracks[old.id.itag] = nil
-        retired[old.id.itag] = old
-        let previous = retired.removeValue(forKey: format.itag)
+        retired[SabrTrackKey(oldFormat)] = old
+        let previous = retired.removeValue(forKey: SabrTrackKey(format))
         let track = SabrTrack(format: format, id: previous?.id ?? SabrFormatID(format: format), discard: false)
         // Sin declararlo inicializado: el servidor vuelve a mandar su FORMAT_INITIALIZATION_METADATA (y el segmento
         // de inicio, que se descarta si ya se tenía).
@@ -884,7 +899,9 @@ public final class SabrSession {
             let chosenVideo = options.videoItag.flatMap { itag in formats.first { $0.itag == itag } }
                 ?? TrackSelector.bestVideo(formats, maxHeight: options.maxHeight, codecOrder: options.codecOrder, requireURL: false)
                 ?? TrackSelector.bestVideo(formats, maxHeight: options.maxHeight, codecOrder: Codec.allCases, allowHDR: true, requireURL: false)
-            let chosenAudio = options.audioItag.flatMap { itag in formats.first { $0.itag == itag } }
+            let chosenAudio = options.audioItag.flatMap { itag in
+                TrackSelector.bestAudio(formats.filter { $0.itag == itag }, codecOrder: Codec.allCases, requireURL: false)
+            }
                 ?? TrackSelector.bestAudio(formats, codecOrder: options.audioCodecs, requireURL: false)
             guard let chosenVideo, let chosenAudio else { throw SabrError("no hay formatos de video y audio en la respuesta") }
             video = SabrTrack(format: chosenVideo, id: SabrFormatID(format: chosenVideo), discard: false)
@@ -1188,7 +1205,7 @@ public final class SabrSession {
             guard let idFields = try f.message(2) else { return }
             let id = SabrFormatID(idFields)
             let track: SabrTrack
-            if retired[id.itag] != nil {
+            if isRetired(id) {
                 log.notes.append("formato \(id) dejado al cambiar de calidad: se ignora")
                 return
             } else if let known = tracks[id.itag] {
@@ -1216,8 +1233,9 @@ public final class SabrSession {
             let durationMs = f.int(12) ?? timeRange.flatMap { tr in tr.int(2).map { timescale > 0 ? $0 * 1000 / timescale : 0 } } ?? 0
             let isInit = f.bool(8) ?? false
             let sequence = Int(f.int(9) ?? -1)
+            let dropped = formatId.map { isRetired(SabrFormatID($0)) } ?? false
             partial[headerId] = PartialSegment(itag: itag, isInit: isInit, sequence: sequence, startMs: startMs, durationMs: durationMs,
-                                               mode: mode(itag: itag, isInit: isInit, sequence: sequence))
+                                               mode: dropped ? .drop : mode(itag: itag, isInit: isInit, sequence: sequence))
 
         case .media:
             guard let (headerId, offset) = UMPDecoder.readVarint(part.payload, at: part.payload.startIndex),
@@ -1289,6 +1307,12 @@ public final class SabrSession {
         default:
             break
         }
+    }
+
+    /// Un formato que se dejó al cambiar de calidad o de idioma. El nuevo puede tener el mismo itag que el anterior.
+    private func isRetired(_ id: SabrFormatID) -> Bool {
+        if retired[SabrTrackKey(id)] != nil { return true }
+        return tracks[id.itag] == nil && retired.keys.contains { $0.itag == id.itag }
     }
 
     /// Qué hacer con un segmento según lo que ya tiene su pista (ver `PartialSegment`).

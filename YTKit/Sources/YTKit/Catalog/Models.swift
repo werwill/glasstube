@@ -193,6 +193,9 @@ public struct BrowsePage: Codable, Sendable {
     /// Tendencias).
     public var isFallback = false
     public var stats = ParseStats()
+    /// Suscripciones con cuenta: los canales suscritos (una pestaña por canal en TV), en el orden de YouTube. nil en las
+    /// demás páginas.
+    public var subscribedChannels: [SubscribedChannel]?
 
     public var isEmpty: Bool { groups.allSatisfy { $0.items.isEmpty } }
 

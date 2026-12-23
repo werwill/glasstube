@@ -80,7 +80,8 @@ struct BindChunkParser {
 
 /// Las direcciones de Lounge (`BindManager`, `InfoManager`, `BindParams` de SmartTube).
 enum LoungeEndpoints {
-    static let generateScreenId = URL(string: "https://www.youtube.com/api/lounge/pairing/generate_screen_id")!
+    /// Con el parámetro, la respuesta es JSON y trae también la clave de la pantalla (`screenIdSecret`).
+    static let generateScreenId = URL(string: "https://www.youtube.com/api/lounge/pairing/generate_screen_id?enable_screen_id_secret_generation=true")!
     static let tokenBatch = URL(string: "https://www.youtube.com/api/lounge/pairing/get_lounge_token_batch")!
     static let pairingCode = URL(string: "https://www.youtube.com/api/lounge/pairing/get_pairing_code?ctx=pair")!
     static let bind = "https://www.youtube.com/api/lounge/bc/bind"
@@ -93,7 +94,7 @@ enum LoungeEndpoints {
         var components = URLComponents(string: bind)!
         let base: [(String, String)] = [
             ("device", "LOUNGE_SCREEN"), ("theme", "cl"), ("capabilities", "dsp,mic,dpa"), ("mdxVersion", "2"),
-            ("VER", "8"), ("v", "2"), ("t", "1"), ("app", app), ("zx", zx()),
+            ("enforce_screen_id_secret_validation", "true"), ("VER", "8"), ("v", "2"), ("t", "1"), ("app", app), ("zx", zx()),
         ]
         for (name, value) in base + extra { components.set(name, value) }
         return components.url!
@@ -112,6 +113,14 @@ enum LoungeEndpoints {
             "\(name.addingPercentEncoding(withAllowedCharacters: allowed) ?? name)=\(value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value)"
         }.joined(separator: "&")
         return Data(body.utf8)
+    }
+
+    /// `generate_screen_id` → el id de pantalla y su clave.
+    static func parseScreen(_ data: Data) -> LoungeSecret? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let screenId = LoungeValue.string(object["screenId"]), !screenId.isEmpty,
+              let secret = LoungeValue.string(object["screenIdSecret"]), !secret.isEmpty else { return nil }
+        return LoungeSecret(screenId: screenId, secret: secret)
     }
 
     /// `get_lounge_token_batch` → `screens[0]`.

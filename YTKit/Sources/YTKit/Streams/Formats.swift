@@ -130,6 +130,10 @@ public struct StreamFormat: Sendable {
     public var nPresent: Bool
     public var nSolved: Bool
 
+    /// Qué pista es, para elegirla en un menú: el itag y, si el video trae varios idiomas, el del audio. El itag solo no
+    /// basta: en un video doblado los 24 idiomas comparten los mismos cuatro.
+    public var trackId: String { "\(itag)" + (audioTrackId.map { ":\($0)" } ?? "") }
+
     public var container: String { mimeType.firstMatch(#"^\w+/(\w+)"#) ?? "?" }
 
     public var label: String {
@@ -215,5 +219,23 @@ public enum TrackSelector {
             if a.bitrate / 16000 != b.bitrate / 16000 { return a.bitrate < b.bitrate }
             return ra > rb
         }
+    }
+
+    /// Lo que se ofrece en el menú de audio, sin las versiones con compresión de rango (DRC). Con varios idiomas, el mejor
+    /// formato de cada uno (el predeterminado primero y los demás por nombre), como en Windows; con uno solo, sus
+    /// calidades de mayor a menor.
+    public static func audioChoices(_ formats: [StreamFormat], codecOrder: [Codec] = [.opus, .aac]) -> [StreamFormat] {
+        let audio = formats.filter { $0.kind == .audio && !$0.isDRC }
+        let languages = Dictionary(grouping: audio, by: { $0.audioTrackId ?? "" })
+        guard languages.count > 1 else {
+            var seen = Set<String>()
+            return audio.filter { seen.insert($0.trackId).inserted }.sorted { $0.bitrate > $1.bitrate }
+        }
+        return languages.values
+            .compactMap { bestAudio($0, codecOrder: codecOrder, requireURL: false) ?? $0.first }
+            .sorted { a, b in
+                if a.isDefaultAudio != b.isDefaultAudio { return a.isDefaultAudio }
+                return (a.audioTrack ?? a.trackId).localizedStandardCompare(b.audioTrack ?? b.trackId) == .orderedAscending
+            }
     }
 }

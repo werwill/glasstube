@@ -237,6 +237,48 @@ final class FakeTokenService: TokenService, @unchecked Sendable {
         #expect(page.groups.flatMap(\.items).allSatisfy { $0.feedbackToken != nil })
     }
 
+    @Test func subscriptionsListTheChannelTabs() throws {
+        // 121 pestañas: «Todo» y «A-Z» (ordenar), sin foto ni params, que no cuentan, y una por canal, en el orden de la
+        // app de TV.
+        let channels = SubscribedChannelParser.channels(from: try Fixture.data("subs-tv.json"))
+        #expect(channels.count == 119)
+        #expect(!channels.contains { $0.title == "Todo" || $0.title == "A-Z" })
+        #expect(channels.first?.title == "Canal de prueba 2")
+        #expect(channels.first?.hasNewContent == true)
+        #expect(channels.filter(\.hasNewContent).count == 75)
+        #expect(channels.allSatisfy { !$0.token.isEmpty && $0.params != nil && !$0.thumbnails.isEmpty })
+        #expect(channels.allSatisfy { $0.thumbnails.allSatisfy { $0.url.hasPrefix("https://") } })
+        #expect(Set(channels.map(\.id)).count == channels.count)
+        // Otra página (sin pestañas) no da canales.
+        #expect(SubscribedChannelParser.channels(from: try Fixture.data("history-tv.json")).isEmpty)
+    }
+
+    @Test func channelIdComesFromTheTabParams() {
+        // Un protobuf como el de las pestañas: unos bytes de cabecera y el id en claro, en base64 URL con «%3D».
+        let id = "UCSMOQeBJ2RAnuFungnQOxLg"
+        let bytes: [UInt8] = [0x8a, 0x03, 0x1a, 0x0a, 0x18] + Array(id.utf8) + [0x10, 0x01]
+        let params = Data(bytes).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "%3D")
+        #expect(SubscribedChannel.channelId(params: params) == id)
+        let channel = SubscribedChannel(title: "Blender", thumbnails: [], hasNewContent: false, token: "t", params: params)
+        #expect(channel.channelId == id && channel.id == id)
+        // Los params anonimizados de las grabaciones no traen id: el id es el params.
+        #expect(SubscribedChannel.channelId(params: "TOKEN_DE_PRUEBA_params_100") == nil)
+    }
+
+    @Test func channelTabContinuationIsOneRow() throws {
+        // Lo que responde la continuación de la pestaña de un canal: `tvSurfaceContentContinuation` con un
+        // `gridRenderer` (armado con fichas de subs-tv.json; la forma es la de `TvSurfaceContentContinuation` de SmartTube).
+        let page = try Fixture.page("subs-tv-canal.json", kind: .subscriptions, looseTitle: "Canal de prueba 15")
+            .mergingUntitledRows(title: "Canal de prueba 15")
+        #expect(page.groups.count == 1)
+        #expect(page.groups.first?.title == "Canal de prueba 15")
+        #expect(page.groups.first?.items.count == 6)
+        #expect(page.groups.first?.items.allSatisfy { $0.kind == .video } == true)
+        #expect(page.groups.first?.continuation?.token == "TOKEN_DE_PRUEBA_continuation_canal")
+    }
+
     @Test func historyHasProgress() throws {
         let page = try Fixture.page("history-tv.json", kind: .history)
         let items = page.groups.flatMap(\.items)

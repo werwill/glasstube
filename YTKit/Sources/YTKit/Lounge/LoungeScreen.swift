@@ -4,7 +4,8 @@ import FoundationNetworking
 #endif
 
 /// Quién es esta pantalla para Lounge. El `screenId` es lo que el teléfono recuerda al vincular («permanent»); el
-/// `deviceId` identifica la conexión. «Desvincular todos» los cambia por unos nuevos (`resetData` de SmartTube).
+/// `deviceId` identifica la conexión. «Desvincular todos» los cambia por unos nuevos (`resetData` de SmartTube). La clave
+/// de la pantalla va aparte, en `LoungeSecretStore`.
 public struct LoungeIdentity: Codable, Sendable, Hashable {
     public var screenId: String?
     public var deviceId: String
@@ -21,8 +22,8 @@ public protocol LoungeIdentityStore: Sendable {
     func save(_ identity: LoungeIdentity)
 }
 
-/// En `UserDefaults` (como `MediaServiceData` de SmartTube, en sus preferencias). No son credenciales de la cuenta:
-/// el id de pantalla solo sirve para que un teléfono ya vinculado la encuentre.
+/// En `UserDefaults` (como `MediaServiceData` de SmartTube, en sus preferencias). No son credenciales: el id de pantalla
+/// solo sirve para que un teléfono ya vinculado la encuentre, y sin su clave no abre nada.
 public final class UserDefaultsLoungeIdentityStore: LoungeIdentityStore, @unchecked Sendable {
     private let defaults: UserDefaults
     private let key: String
@@ -220,7 +221,7 @@ private final class LoungeStreamReader: NSObject, URLSessionDataDelegate, @unche
 /// La Mac como «pantalla» de Lounge (`LoungeService` de SmartTube): código para vincular, canal largo con reconexión,
 /// comandos del teléfono como eventos y reportes de vuelta.
 ///
-///     let screen = LoungeScreen(name: "Glasstube", store: UserDefaultsLoungeIdentityStore())
+///     let screen = LoungeScreen(name: "Glasstube", store: UserDefaultsLoungeIdentityStore(), secrets: KeychainLoungeSecretStore())
 ///     let events = await screen.events()
 ///     await screen.start()
 ///     let code = try await screen.pairingCode()      // «123-456-789-012» en la app del teléfono
@@ -236,9 +237,18 @@ public actor LoungeScreen {
 
     private var name: String
     private let store: LoungeIdentityStore
+    private let secrets: LoungeSecretStore
     private let transport: LoungeTransport
     private var identity: LoungeIdentity
+    /// La clave de `identity.screenId`; se lee del Llavero la primera vez que hace falta (no al crear la pantalla).
+    private var secret: LoungeSecret?
+    private var secretWasRead = false
+    /// false = no se pudo leer la clave guardada: la pantalla de esta vez es provisional y no pisa la vinculada.
+    private var savesIdentity = true
     private var token: (value: String, fetchedAt: Date)?
+    /// El token que se está pidiendo. El canal y el código de vinculación lo piden a la vez al encender el control
+    /// remoto: sin compartirlo se crearían dos pantallas y el token de una iría con la clave de la otra.
+    private var tokenRequest: (id: UUID, task: Task<String, Error>)?
     private var session: (sid: String, gsessionid: String)?
     /// Último id de mensaje recibido (se devuelve como `AID`).
     private var lastMessageId = -1
@@ -256,10 +266,12 @@ public actor LoungeScreen {
     static let tokenLifetime: TimeInterval = 30 * 60
 
     public init(name: String, store: LoungeIdentityStore = MemoryLoungeIdentityStore(),
+                secrets: LoungeSecretStore = MemoryLoungeSecretStore(),
                 transport: LoungeTransport = URLSessionLoungeTransport(),
                 retryDelays: [TimeInterval] = [3, 6, 12, 24, 48, 60]) {
         self.name = name
         self.store = store
+        self.secrets = secrets
         self.transport = transport
         self.retryDelays = retryDelays
         if let saved = store.load() {
@@ -340,7 +352,12 @@ public actor LoungeScreen {
         stop()
         identity = LoungeIdentity()
         store.save(identity)
+        secret = nil
+        secretWasRead = true
+        savesIdentity = true
+        do { try secrets.delete() } catch { Log.info("Lounge: no se borró la clave anterior: \(error)") }
         token = nil
+        tokenRequest = nil
         lastMessageId = -1
         if wasRunning { start() }
     }
@@ -351,12 +368,13 @@ public actor LoungeScreen {
     /// `getPairingCodeV2`). Como SmartTube, después reabre la sesión con un token nuevo («apply changes»).
     public func pairingCode() async throws -> LoungePairingCode {
         let token = try await ensureToken()
-        guard let screenId = identity.screenId else { throw YTKitError.badResponse("Lounge sin id de pantalla") }
+        guard let secret else { throw YTKitError.badResponse("Lounge sin id de pantalla") }
         var request = URLRequest(url: LoungeEndpoints.pairingCode, timeoutInterval: 30)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = LoungeEndpoints.form([
-            ("lounge_token", token), ("screen_id", screenId), ("screen_name", name), ("access_type", "permanent"),
+            ("lounge_token", token), ("screen_id", secret.screenId), ("screenIdSecret", secret.secret),
+            ("enforce_screen_id_secret_validation", "true"), ("screen_name", name), ("access_type", "permanent"),
             ("app", LoungeEndpoints.app), ("device_id", identity.deviceId), ("qr", "1"),
         ])
         let (data, response) = try await transport.send(request)
@@ -383,7 +401,7 @@ public actor LoungeScreen {
     }
 
     private func post(_ reports: [LoungeReport]) async {
-        guard let session, let token else {
+        guard let session, let token, let secret else {
             Log.debug("lounge: sin sesión, no se manda \(reports.map(\.command).joined(separator: ", "))")
             return
         }
@@ -392,7 +410,8 @@ public actor LoungeScreen {
         rid += 1
         var request = URLRequest(url: LoungeEndpoints.bindURL([
             ("RID", String(rid)), ("AID", String(lastMessageId)), ("name", name), ("id", identity.deviceId),
-            ("loungeIdToken", token.value), ("SID", session.sid), ("gsessionid", session.gsessionid),
+            ("loungeIdToken", token.value), ("screenIdSecret", secret.secret), ("SID", session.sid),
+            ("gsessionid", session.gsessionid),
         ]), timeoutInterval: 20)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
@@ -453,28 +472,70 @@ public actor LoungeScreen {
         }
     }
 
-    /// Token de Lounge para el id de pantalla (lo crea la primera vez), renovado cada 30 min.
+    /// Token de Lounge para el id de pantalla (lo crea la primera vez), renovado cada 30 min. Quien lo pide mientras otro
+    /// ya lo está pidiendo espera el mismo.
     private func ensureToken() async throws -> String {
         if let token, Date().timeIntervalSince(token.fetchedAt) < Self.tokenLifetime { return token.value }
-        if identity.screenId == nil {
-            let (data, response) = try await transport.send(URLRequest(url: LoungeEndpoints.generateScreenId, timeoutInterval: 30))
-            let screenId = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard response.statusCode == 200, !screenId.isEmpty, !screenId.contains("<") else {
-                throw LoungeHTTPError(status: response.statusCode, body: String(decoding: data.prefix(200), as: UTF8.self))
+        if let tokenRequest { return try await tokenRequest.task.value }
+        let id = UUID()
+        let task = Task { try await self.fetchToken(id) }
+        tokenRequest = (id, task)
+        defer { if tokenRequest?.id == id { tokenRequest = nil } }
+        return try await task.value
+    }
+
+    /// La pantalla y su clave: la guardada o una nueva. Una pantalla sin clave (las de antes de la 0.7) ya no sirve: se
+    /// cambia por otra y los teléfonos se vinculan de nuevo, como en SmartTube.
+    private func ensureScreen(_ id: UUID) async throws -> LoungeSecret {
+        if let secret { return secret }
+        if !secretWasRead {
+            secretWasRead = true
+            if let screenId = identity.screenId {
+                do {
+                    if let saved = try secrets.load(), saved.screenId == screenId {
+                        secret = saved
+                        return saved
+                    }
+                } catch {
+                    savesIdentity = false
+                    Log.info("Lounge: no se pudo leer la clave de la pantalla (\(error)); se usa una provisional")
+                }
             }
-            identity.screenId = screenId
-            store.save(identity)
         }
+        let (data, response) = try await transport.send(URLRequest(url: LoungeEndpoints.generateScreenId, timeoutInterval: 30))
+        guard response.statusCode == 200 else {
+            throw LoungeHTTPError(status: response.statusCode, body: String(decoding: data.prefix(200), as: UTF8.self))
+        }
+        // Sin citar la respuesta: podría llevar la clave.
+        guard let new = LoungeEndpoints.parseScreen(data) else { throw YTKitError.badResponse("generate_screen_id sin id o sin clave") }
+        // «Desvincular todos» mientras se pedía: esta pantalla ya no es de nadie.
+        guard tokenRequest?.id == id else { throw CancellationError() }
+        secret = new
+        identity.screenId = new.screenId
+        saveScreen(new)
+        return new
+    }
+
+    private func saveScreen(_ new: LoungeSecret) {
+        guard savesIdentity else { return }
+        store.save(identity)
+        do { try secrets.save(new) } catch { Log.info("Lounge: no se guardó la clave de la pantalla: \(error)") }
+    }
+
+    private func fetchToken(_ id: UUID) async throws -> String {
+        let screen = try await ensureScreen(id)
         var request = URLRequest(url: LoungeEndpoints.tokenBatch, timeoutInterval: 30)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.httpBody = LoungeEndpoints.form([("screen_ids", identity.screenId ?? "")])
+        request.httpBody = LoungeEndpoints.form([("screen_ids", screen.screenId)])
         let (data, response) = try await transport.send(request)
+        guard tokenRequest?.id == id else { throw CancellationError() }
         guard response.statusCode == 200, let parsed = LoungeEndpoints.parseToken(data) else {
             if response.statusCode == 200 || response.statusCode == 400 {
                 // Un id de pantalla que YouTube ya no reconoce: la próxima vez se pide otro.
                 identity.screenId = nil
-                store.save(identity)
+                secret = nil
+                if savesIdentity { store.save(identity) }
             }
             throw LoungeHTTPError(status: response.statusCode, body: String(decoding: data.prefix(200), as: UTF8.self))
         }
@@ -484,10 +545,11 @@ public actor LoungeScreen {
 
     /// Abre la sesión (`count=0`): llegan el SID (`c`), el `gsessionid` (`S`), `loungeStatus` y `getNowPlaying`.
     private func bind(_ current: Int) async throws {
-        guard let token else { throw YTKitError.badResponse("Lounge sin token") }
+        guard let token, let secret else { throw YTKitError.badResponse("Lounge sin token") }
         rid += 1
         var request = URLRequest(url: LoungeEndpoints.bindURL([
             ("RID", String(rid)), ("name", name), ("id", identity.deviceId), ("loungeIdToken", token.value),
+            ("screenIdSecret", secret.secret),
         ]), timeoutInterval: 30)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
@@ -519,10 +581,11 @@ public actor LoungeScreen {
 
     /// Lee el canal hasta que se cierra. Devuelve si llegó algo.
     private func listen(_ current: Int) async throws -> Bool {
-        guard let session, let token else { throw YTKitError.badResponse("Lounge sin sesión") }
+        guard let session, let token, let secret else { throw YTKitError.badResponse("Lounge sin sesión") }
         let request = URLRequest(url: LoungeEndpoints.bindURL([
             ("RID", "rpc"), ("SID", session.sid), ("CI", "0"), ("AID", String(lastMessageId)), ("TYPE", "xmlhttp"),
-            ("name", name), ("id", identity.deviceId), ("loungeIdToken", token.value), ("gsessionid", session.gsessionid),
+            ("name", name), ("id", identity.deviceId), ("loungeIdToken", token.value),
+            ("screenIdSecret", secret.secret), ("gsessionid", session.gsessionid),
         ]), timeoutInterval: URLSessionLoungeTransport.idleTimeout)
         let chunks = try await transport.open(request)
         guard current == generation else { throw CancellationError() }

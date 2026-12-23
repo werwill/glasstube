@@ -10,6 +10,7 @@
 "%@ requieren iniciar sesión" = "%@ requieren iniciar sesión";
 "%@ · lo nuevo de cada uno, por RSS" = "%@ · lo nuevo de cada uno, por RSS";
 "%@ — quedan %@" = "%@ — quedan %@";
+"%@, con videos nuevos" = "%@, con videos nuevos";
 "%@, quedan %@" = "%@, quedan %@";
 "%lld ajustes" = "%lld ajustes";
 "%lld ajustes (reemplazan los de esta Mac)" = "%lld ajustes (reemplazan los de esta Mac)";
@@ -69,6 +70,7 @@
 "Abrir %@" = "Abrir %@";
 "Abrir %@%@" = "Abrir %@%@";
 "Abrir canal" = "Abrir canal";
+"Abrir el canal" = "Abrir el canal";
 "Abrir el enlace copiado" = "Abrir el enlace copiado";
 "Acerca de" = "Acerca de";
 "Activar sonido" = "Activar sonido";
@@ -103,6 +105,7 @@
 "Alemán" = "Alemán";
 "Alto · 60 s" = "Alto · 60 s";
 "Apagado" = "Apagado";
+"Apagado, el modo TV se queda en la ventana tal como está. Se entra y se sale con ⌃⌘T o desde el menú Visualización." = "Apagado, el modo TV se queda en la ventana tal como está. Se entra y se sale con ⌃⌘T o desde el menú Visualización.";
 "Apariencia" = "Apariencia";
 "Aquí van los canales que sigues sin cuenta: «Suscribirse en esta Mac» en la página de un canal, o importa tus suscripciones de NewPipe." = "Aquí van los canales que sigues sin cuenta: «Suscribirse en esta Mac» en la página de un canal, o importa tus suscripciones de NewPipe.";
 "Archivo de respaldo" = "Archivo de respaldo";
@@ -150,6 +153,7 @@
 "Canales (%lld)" = "Canales (%lld)";
 "Canales bloqueados" = "Canales bloqueados";
 "Canales bloqueados (%lld)" = "Canales bloqueados (%lld)";
+"Canales de tus suscripciones" = "Canales de tus suscripciones";
 "Canales del grupo…" = "Canales del grupo…";
 "Canales…" = "Canales…";
 "Cancelar" = "Cancelar";
@@ -383,6 +387,7 @@
 "Los que recomienda YouTube (sin usar tu cuenta). Se abren en el reproductor de siempre." = "Los que recomienda YouTube (sin usar tu cuenta). Se abren en el reproductor de siempre.";
 "Los subtítulos de YouTube se piden en WebVTT y los dibuja mpv. El estilo (tamaño, fondo) llega en la fase 3." = "Los subtítulos de YouTube se piden en WebVTT y los dibuja mpv. El estilo (tamaño, fondo) llega en la fase 3.";
 "Los títulos se consultan por prefijo del hash del video (sponsor.ajay.app/api/branding), sin enviar su id, como SponsorBlock. Las miniaturas las genera dearrow-thumb.ajay.app y esa petición sí lleva el id del video." = "Los títulos se consultan por prefijo del hash del video (sponsor.ajay.app/api/branding), sin enviar su id, como SponsorBlock. Las miniaturas las genera dearrow-thumb.ajay.app y esa petición sí lleva el id del video.";
+"Los videos nuevos de todas tus suscripciones" = "Los videos nuevos de todas tus suscripciones";
 "Los videos que reproduzcas aparecerán aquí con su progreso." = "Los videos que reproduzcas aparecerán aquí con su progreso.";
 "macOS pide permiso para leer tu sesión de YouTube: busca el aviso «Glasstube quiere usar información confidencial…» y elige «Permitir siempre». Mientras tanto, todo sale sin cuenta." = "macOS pide permiso para leer tu sesión de YouTube: busca el aviso «Glasstube quiere usar información confidencial…» y elige «Permitir siempre». Mientras tanto, todo sale sin cuenta.";
 "Marca de prueba" = "Marca de prueba";
@@ -470,6 +475,7 @@
 "Para abrirlo aquí, copia un enlace de YouTube (youtube.com o youtu.be)" = "Para abrirlo aquí, copia un enlace de YouTube (youtube.com o youtu.be)";
 "Para ti" = "Para ti";
 "parte sin música" = "parte sin música";
+"Pasar a pantalla completa al entrar" = "Pasar a pantalla completa al entrar";
 "patrocinio" = "patrocinio";
 "Pausa" = "Pausa";
 "Pausar" = "Pausar";
@@ -613,6 +619,7 @@
 "Subtítulos: desactivados" = "Subtítulos: desactivados";
 "Suelta el enlace para abrirlo en Glasstube" = "Suelta el enlace para abrirlo en Glasstube";
 "Sugeridos" = "Sugeridos";
+"Sus videos en tus suscripciones de YouTube" = "Sus videos en tus suscripciones de YouTube";
 "Sus videos no aparecen en ningún feed, en la búsqueda ni en los sugeridos." = "Sus videos no aparecen en ningún feed, en la búsqueda ni en los sugeridos.";
 "Suscribirse" = "Suscribirse";
 "Suscribirse a %@" = "Suscribirse a %@";
@@ -646,6 +653,7 @@
 "Todavía no sigues canales en esta Mac" = "Todavía no sigues canales en esta Mac";
 "Todo" = "Todo";
 "Todo el historial" = "Todo el historial";
+"Todos" = "Todos";
 "Tramos de la comunidad (sponsor.ajay.app): patrocinio, autopromoción, recordatorios, intro, créditos, avances y partes sin música. Se consultan por prefijo del hash del video, sin enviar su id." = "Tramos de la comunidad (sponsor.ajay.app): patrocinio, autopromoción, recordatorios, intro, créditos, avances y partes sin música. Se consultan por prefijo del hash del video, sin enviar su id.";
 "Trayendo tus cuentas…" = "Trayendo tus cuentas…";
 "tu cuenta" = "tu cuenta";
@@ -669,10 +677,13 @@
 "Velocidad" = "Velocidad";
 "Velocidad %@" = "Velocidad %@";
 "Velocidad de reproducción: %@" = "Velocidad de reproducción: %@";
+"Ver la página de %@" = "Ver la página de %@";
 "Ver más tarde" = "Ver más tarde";
 "Ver más tarde (en esta Mac)" = "Ver más tarde (en esta Mac)";
 "Ver más tarde (local); las playlists de YouTube requieren cuenta" = "Ver más tarde (local); las playlists de YouTube requieren cuenta";
 "Ver más tarde · en esta Mac" = "Ver más tarde · en esta Mac";
+"Ver solo los videos de %@" = "Ver solo los videos de %@";
+"Ver solo sus videos" = "Ver solo sus videos";
 "Ver todas las versiones en GitHub" = "Ver todas las versiones en GitHub";
 "Ver todo" = "Ver todo";
 "Video" = "Video";

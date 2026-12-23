@@ -2,7 +2,8 @@ import Foundation
 
 /// Los ajustes que van en el respaldo: los de Interfaz, Reproductor, Subtítulos, SponsorBlock, DeArrow, el historial de la
 /// cuenta y Spotlight. No van los que son de cada Mac (el nombre y la vinculación del control remoto, las
-/// actualizaciones, el respaldo en iCloud Drive) ni el estado de la interfaz (pestañas abiertas). Todos opcionales: un
+/// actualizaciones, el respaldo en iCloud Drive, la pantalla completa del modo TV) ni el estado de la interfaz (pestañas
+/// abiertas). Todos opcionales: un
 /// respaldo viejo o editado a mano cambia solo lo que trae.
 nonisolated struct SettingsSnapshot: Codable, Equatable, Sendable {
     var appearance: String?

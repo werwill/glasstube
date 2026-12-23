@@ -121,21 +121,23 @@ public final class SabrMediaSource: StreamedMediaSource, @unchecked Sendable {
 
     public var audioTracks: [MediaTrack] {
         let current = session.audio?.format
-        return session.formats
-            .filter { $0.kind == .audio && !$0.isDRC }
-            .sorted { $0.bitrate > $1.bitrate }
-            .map { Self.track($0, selected: $0.itag == current?.itag) }
+        let choices = TrackSelector.audioChoices(session.formats, codecOrder: session.options.audioCodecs)
+        let severalLanguages = Set(choices.map(\.audioTrackId)).count > 1
+        return choices.map { Self.track($0, selected: $0.trackId == current?.trackId, byLanguage: severalLanguages) }
     }
 
-    static func track(_ f: StreamFormat, selected: Bool) -> MediaTrack {
+    /// `byLanguage`: la lista es de idiomas, así que el título es solo el idioma.
+    static func track(_ f: StreamFormat, selected: Bool, byLanguage: Bool = false) -> MediaTrack {
         switch f.kind {
         case .audio:
             let channels = f.audioChannels.map { $0 > 2 ? " \($0)ch" : "" } ?? ""
-            return MediaTrack(id: "itag:\(f.itag)", kind: .audio, title: "\(f.codec.rawValue) \(f.bitrate / 1000)k\(channels)" + (f.audioTrack.map { " · \($0)" } ?? ""),
+            let quality = "\(f.codec.rawValue) \(f.bitrate / 1000)k\(channels)"
+            let title = byLanguage ? f.audioTrack ?? f.audioTrackId ?? quality : quality + (f.audioTrack.map { " · \($0)" } ?? "")
+            return MediaTrack(id: "itag:\(f.trackId)", kind: .audio, title: title,
                               language: f.audioTrackId, codec: f.codec.rawValue, bitrate: f.bitrate, isSelected: selected)
         case .video, .muxed:
             let title = "\(f.height ?? 0)p\(f.fps.map { $0 > 30 ? "\($0)" : "" } ?? "")\(f.isHDR ? " HDR" : "") · \(f.codec.rawValue)"
-            return MediaTrack(id: "itag:\(f.itag)", kind: .video, title: title, codec: f.codec.rawValue, width: f.width, height: f.height,
+            return MediaTrack(id: "itag:\(f.trackId)", kind: .video, title: title, codec: f.codec.rawValue, width: f.width, height: f.height,
                               fps: f.fps.map(Double.init), bitrate: f.bitrate, isHDR: f.isHDR, isSelected: selected)
         }
     }
@@ -153,7 +155,7 @@ public final class SabrMediaSource: StreamedMediaSource, @unchecked Sendable {
     public var unplayable: SabrUnplayableError? { session.lastUnplayable }
 
     public func selectTrack(id: String) throws {
-        guard id.hasPrefix("itag:"), let itag = Int(id.dropFirst(5)), let format = session.formats.first(where: { $0.itag == itag }) else {
+        guard let format = session.formats.first(where: { "itag:\($0.trackId)" == id && !$0.isDRC }) else {
             throw SabrError("pista desconocida: \(id)")
         }
         session.switchFormat(to: format)

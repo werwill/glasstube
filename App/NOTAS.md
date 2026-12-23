@@ -1,4 +1,4 @@
-# Glasstube.app — notas (fase 1, interfaz; fase 2, cuentas; 15-oct-2026; fase 3, comunidad y reproductor; 16-oct-2026; fase 4, sistema y control remoto; distribución; 18-oct-2026; fase 5a, organizar y descubrir; 23-oct-2026; fase 5b, respaldo, actualizaciones, accesibilidad y modo TV; 26-oct-2026; fase 6, interfaz en inglés y verificación; 4-nov-2026)
+# Glasstube.app — notas (fase 1, interfaz; fase 2, cuentas; 15-oct-2026; fase 3, comunidad y reproductor; 16-oct-2026; fase 4, sistema y control remoto; distribución; 18-oct-2026; fase 5a, organizar y descubrir; 23-oct-2026; fase 5b, respaldo, actualizaciones, accesibilidad y modo TV; 26-oct-2026; fase 6, interfaz en inglés y verificación; 4-nov-2026; fase 7, canales suscritos, cola guardada y modo TV en ventana; 30-nov-2026)
 
 App nativa de macOS que reimplementa SmartTube con el lenguaje Liquid Glass, sobre YTKit (catálogo, streams y cuentas)
 y PlaybackKit (libmpv LGPL propia, SABR). Hecha según `smarttube-re/BRIEF-app-swiftui.md`. Mac de prueba: M1 Pro,
@@ -1100,6 +1100,91 @@ Publicada el 4-nov-2026, con aprobación del dueño: [v0.6.0](https://github.com
 - **Fuera del encargo, para que lo decida el dueño:** las capturas en español de `docs/capturas/` están viejas (la barra
   lateral dice «Llegan en la fase 5»), y `README.md` y esas capturas no se tocaron. `README.en.md` todavía nombra los
   menús en español: «Glasstube › Buscar actualizaciones…» y «Ajustes › General › Actualizaciones» (líneas 114 y 115).
+  **Resuelto en la fase 7.**
+
+## Fase 7: canales suscritos, cola guardada y modo TV en ventana
+
+Para la 0.7.0 (30-nov-2026). Lo que pidió el dueño de la lista de pendientes: la columna de canales de Suscripciones, la
+cola entre sesiones, un ajuste para el modo TV sin pantalla completa y el README al día.
+
+### Qué hay
+
+1. **Canales en Suscripciones (con cuenta).** FEsubscriptions de TV manda una pestaña por canal
+   (`tvSecondaryNavSectionRenderer.tabs`): nombre, foto, `presentationStyle` NEW_CONTENT y la continuación que trae sus
+   videos. YTKit las lee de la misma respuesta (`SubscribedChannelParser`, en `YTKit/…/Account/SubscribedChannels.swift`)
+   y las deja en `BrowsePage.subscribedChannels`; `subscribedChannelVideos(_:)` pide los de un canal con
+   `reloadContinuationData`, como `getGroup(reloadPageKey)` de SmartTube. Se saltan «Todo» y «A-Z» (sin foto ni
+   `params`). El id del canal sale de `params` (un protobuf en base64 con el «UC…» en claro), igual que en la app de
+   Windows. En la app, `SubscribedChannelStrip` va bajo el título de Suscripciones: «Todos» y los canales en el orden de
+   YouTube, con un punto en los que tienen videos nuevos. Uno elegido cambia la página por sus videos y pone «Abrir el
+   canal» junto al selector YouTube / Esta Mac; el clic secundario en un canal también lo abre.
+2. **La cola se guarda** en Application Support/Glasstube/queue.json, 400 ms después del último cambio y al cerrar la
+   app (`applicationWillTerminate` → `PlayQueue.flush()`), sin el token de «No me interesa» ni el menú de la TV (como en
+   el respaldo). Vacía, se borra el archivo. Con `-GTBibliotecaEnMemoria` (capturas) queda solo en memoria.
+3. **Modo TV sin pantalla completa:** Ajustes › Interfaz › Modo TV › «Pasar a pantalla completa al entrar»
+   (`tvFullScreen`, encendido por omisión). Es de cada Mac, así que no va en el respaldo. `-GTTVSinPantallaCompleta`
+   sigue sirviendo para las capturas sin tocar el ajuste.
+4. **README:** capturas en español rehechas con `Scripts/capturas-readme.sh` (barra lateral actual, solo Big Buck
+   Bunny), la línea del idioma en `README.md` y los menús de `README.en.md` en inglés. Los dos mencionan lo nuevo.
+5. **Automatización:** `GTQueue` sin `GTPlay` llena la cola al arrancar, y si ya había una cola guardada la anota («la
+   cola guardada ya tenía…»), para probar la cola sin reproducir nada.
+
+6. **Tres arreglos tras comparar con SmartTube** (23-dic-2026; la base es la 32.67, ya iban en la 32.99):
+   - **Control desde el teléfono:** YouTube pide ahora una clave por pantalla y respondía 403, también en la 0.6.0. Ver
+     «Clave de la pantalla» en `YTKit/NOTAS.md`. Los teléfonos ya vinculados hay que vincularlos otra vez.
+   - **Idioma del audio** (error nuestro): las pistas se identificaban solo por el itag y en un video doblado los 24
+     idiomas comparten los mismos cuatro. Elegir otro idioma no hacía nada, o ponía el primero de la lista (árabe). Ahora
+     `StreamFormat.trackId` lleva el idioma, `SabrSession` distingue por itag y `xtags`, y el menú muestra cada idioma
+     una vez con su mejor formato (`TrackSelector.audioChoices`, como Windows), con scroll si no caben.
+   - **PoToken de TV:** BotGuard corre con el user agent del cliente TV y no como navegador de Mac. Los tokens pasaron
+     de 124 a 120 caracteres (8 de 8 en cada caso). SmartTube descarta los de más de 120: SABR puede dejarlos pendientes
+     y cortar el video al minuto. Si sale uno largo se hace otro, hasta tres intentos. Aquí nunca se vio el corte.
+
+### Verificación
+
+- **YTKit:** 121 pruebas. Con los tres arreglos: la clave en todas las peticiones y fuera de `UserDefaults`, una sola
+  pantalla aunque el canal y el código la pidan a la vez, la pantalla sin clave se cambia, el Llavero negado no pisa la
+  vinculada, los idiomas una vez cada uno con id propio y los intentos del PoToken. De los canales: los de
+  `subs-tv.json` (119, 75 con videos nuevos, «Todo» y «A-Z» fuera, fotos https), el id desde `params` y la continuación de la pestaña de un canal (`subs-tv-canal.json`: un
+  `tvSurfaceContentContinuation` con `gridRenderer`, armado con seis fichas de `subs-tv.json`).
+- **App:** 76 pruebas. Nuevas: la cola vuelve igual y en el mismo orden al abrir otra vez, sin el token de la cuenta,
+  con el nombre de la playlist y sin archivo cuando queda vacía; se escribe sola tras un cambio; y `tvFullScreen`
+  empieza encendido y no va en el respaldo. `Scripts/cadenas.py revisar`: 733 claves, 0 problemas.
+- **En la app empaquetada:** con `-GTQueue aqz-KE-bpKQ,eRsGyueVLvQ` se escribió queue.json con los dos videos (sin
+  token); al abrir otra vez, la app anotó «la cola guardada ya tenía [Big Buck Bunny…, Sintel…]»; library.json no
+  cambió; queue.json se borró al terminar, porque esta Mac no tenía cola. Con `-GTTV YES -tvFullScreen NO` el registro
+  dice «pantalla completa ya estaba o no se pidió», la ventana no pasó a pantalla completa (AXFullScreen false) y el
+  modo TV se dibujó en ella. Ajustes › Interfaz muestra la sección Modo TV con el interruptor.
+- **Contra YouTube (23-dic-2026, sin cuenta):** el código de vinculación y el canal responden 200 y la misma pantalla
+  se reconoce al reabrir con la clave del Llavero (en un elemento de prueba, ya borrado). En un video con 24 idiomas,
+  español → francés → japonés → español: el servidor confirma cada vez los `xtags` del idioma pedido. Dos videos bajaron
+  110 s sin cortes y con protección OK.
+- **Los tres arreglos en la app empaquetada (23-dic-2026):** con `-GTAudio "9:fr,15:ja,21:es"` y el video de 24 idiomas,
+  la app cambió a francés, japonés y español y siguió reproduciendo desde el mismo segundo. Cada cambio congela la imagen
+  ~2,3 s: vuelve a cargar desde donde iba, por el mismo camino que un cambio de calidad. El token de TV salió de 120
+  caracteres y el control remoto pasó a «connected» con `-GTPairing`. Preferencias sin claves nuevas al terminar.
+- **El menú de audio** se dibujó aparte, sin la app (la pantalla de la Mac estaba bloqueada): con 24 filas mide 366 pt y
+  tiene scroll; con 1 y 4 se queda a su tamaño.
+- **El dueño probó la copia empaquetada** (23-dic-2026) con la lista de teléfono, idioma del audio y canales de
+  Suscripciones, y dio el visto bueno sin detallar cada punto. La clave del control remoto quedó en el Llavero.
+
+### Qué falta (fase 7)
+
+- **Windows y el PoToken:** el cambio de user agent va en YTKit, así que lo tendrá la próxima versión de Windows. Con
+  WebView2 no se ha probado.
+- **De la comparación con SmartTube, para la 0.8:** `final=1` en los `watchtime` (que YouTube guarde dónde te quedaste;
+  necesita cuenta), etiqueta para la «voz realzada», guardar el PoToken entre aperturas, comparar a detalle la
+  recuperación de red y el final del video, y como funciones nuevas DIAL, tarjetas finales y seguir el directo.
+- **Los canales de Suscripciones no se vieron con una cuenta en las pruebas de aquí.** La lista sale de la grabación
+  anonimizada y la página de un canal, de una respuesta armada con la forma que espera SmartTube. Falta abrir
+  Suscripciones con sesión, elegir un canal y ver sus videos, «Abrir el canal» y «Todos» (con la cuenta secundaria y
+  solo si el dueño la inicia). En la grabación los `params` están anonimizados, así que el id del canal desde `params`
+  solo se probó con uno armado.
+- **Windows sigue con su propio lector de pestañas** (`Windows/GlasstubeFFI/…/Subscriptions.swift`, con su
+  `SubscribedChannel`, que tapa al de YTKit dentro de ese módulo). Podría pasar a usar el de YTKit; no se tocó porque
+  aquí no se puede compilar la app de Windows.
+- **La cola** pierde el último cambio si la app se cae en los 400 ms siguientes (al cerrarla normalmente se escribe).
+- **Modo TV con el ajuste encendido** no se volvió a probar: ese camino no cambió.
 
 ## Paso 0: un solo YTKit
 

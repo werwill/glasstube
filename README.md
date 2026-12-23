@@ -32,6 +32,9 @@ interfaz propia en WinUI 3 y el acabado de vidrio de Windows 11. Va un paso atr�
 Se hizo con [Claude Code](https://claude.com/claude-code). El prompt para que Claude Code te guíe al compilarla viene en
 el repositorio: [PROMPT.md](PROMPT.md).
 
+La app de Mac sigue el idioma del sistema: español o inglés (y en inglés con cualquier otro idioma). La de Windows, por
+ahora, está en español.
+
 | | |
 |---|---|
 | ![Reproductor con el menú de calidad y «Saltar patrocinio»](docs/capturas/reproductor.png) | ![Resultados de búsqueda](docs/capturas/busqueda.png) |
@@ -180,16 +183,19 @@ Lo que sigue es la app de Mac; la de Windows tiene una parte (ver [Windows](#win
 - **Reproductor:** hasta 2160p60, con VP9, AV1 (por hardware desde el M3) y H.264. Calidad, velocidad, subtítulos y
   pista de audio. Capítulos y la miniatura del storyboard en la barra. Retoma donde lo dejaste.
 - **Panel lateral:** descripción, capítulos, comentarios con respuestas, chat de los directos y sugeridos. También hay
-  minirreproductor flotante y una cola con reproducción automática.
+  minirreproductor flotante y una cola con reproducción automática, que sigue ahí al volver a abrir la app.
 - **Comunidad:** [SponsorBlock](https://sponsor.ajay.app) para saltar patrocinios, [DeArrow](https://dearrow.ajay.app)
   para títulos y miniaturas sin clickbait, y [Return YouTube Dislike](https://returnyoutubedislike.com).
 - **Tu cuenta:** inicio de sesión por código, como en la tele. Varias cuentas y cuentas de marca, me gusta,
-  suscripciones, playlists y Ver más tarde. Las sesiones se guardan en el Llavero.
+  suscripciones, playlists y Ver más tarde. Las sesiones se guardan en el Llavero. Arriba de Suscripciones van tus
+  canales, con un punto en los que tienen videos nuevos, como la columna de canales de SmartTube: eliges uno y ves solo
+  sus videos.
 - **Control desde el teléfono:** vinculas la app de YouTube del teléfono con un código de TV o un QR. Desde ahí eliges
   videos, pausas, adelantas y cambias el volumen o los subtítulos.
 - **Modo TV:** para la Mac conectada a la tele. Pantalla completa con filas de tarjetas grandes, como el Leanback de
   SmartTube, y se maneja solo con flechas, Retorno y Esc: con el teclado, con un control de juego o con la cruceta de la
-  app de YouTube del teléfono. Se entra desde **Visualización › Entrar en el modo TV** (⌃⌘T) y se sale con Esc.
+  app de YouTube del teléfono. Se entra desde **Visualización › Entrar en el modo TV** (⌃⌘T) y se sale con Esc. Para
+  que se quede en la ventana, sin pantalla completa, apaga **Ajustes › Interfaz › Pasar a pantalla completa al entrar**.
 - **Respaldo:** un ZIP con tus grupos, suscripciones de la Mac, canales bloqueados, historial con las posiciones, la
   cola y los ajustes, nunca con tu sesión ni nada del Llavero. Se guarda donde quieras o, cada día, en iCloud Drive.
   Importa también el respaldo de SmartTube y exporta grupos para PocketTube y suscripciones para NewPipe.
@@ -285,9 +291,10 @@ y [App/NOTAS.md](App/NOTAS.md).
 
 ### El Llavero pide permiso cada vez que compilo
 
-Glasstube guarda tus sesiones en el Llavero, en el elemento `mx.glasstube.cuentas`. Con la firma ad hoc, macOS reconoce
-a la app por el hash de su binario, y ese hash cambia en cada compilación, así que el Llavero vuelve a preguntar. La
-solución es firmar con un certificado propio, que se mantiene igual entre compilaciones:
+Glasstube guarda tus sesiones en el Llavero, en el elemento `mx.glasstube.cuentas`, y la clave del control desde el
+teléfono, si lo usas, en `mx.glasstube.remoto`. Con la firma ad hoc, macOS reconoce a la app por el hash de su binario,
+y ese hash cambia en cada compilación, así que el Llavero vuelve a preguntar. La solución es firmar con un certificado
+propio, que se mantiene igual entre compilaciones:
 
 1. Abre **Acceso a Llaveros** (⌘ espacio, «Acceso a Llaveros»).
 2. Menú **Acceso a Llaveros › Asistente para certificados › Crear un certificado…**

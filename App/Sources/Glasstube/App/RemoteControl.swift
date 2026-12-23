@@ -38,10 +38,13 @@ final class RemoteControl {
 
     init(app: AppModel) {
         self.app = app
-        // `-GTRemotoEnMemoria`: pruebas con una pantalla nueva en cada arranque (no toca la vinculación guardada).
-        let store: LoungeIdentityStore = UserDefaults.standard.bool(forKey: "GTRemotoEnMemoria")
-            ? MemoryLoungeIdentityStore() : UserDefaultsLoungeIdentityStore(key: "remoteIdentity")
-        screen = LoungeScreen(name: app.settings.remoteName, store: store)
+        // `-GTRemotoEnMemoria`: pruebas con una pantalla nueva en cada arranque (no toca la vinculación guardada). Con
+        // `-GTSinLlavero` igual: sin leer su clave, la pantalla guardada no sirve.
+        let defaults = UserDefaults.standard
+        let inMemory = defaults.bool(forKey: "GTRemotoEnMemoria") || defaults.bool(forKey: "GTSinLlavero")
+        let store: LoungeIdentityStore = inMemory ? MemoryLoungeIdentityStore() : UserDefaultsLoungeIdentityStore(key: "remoteIdentity")
+        let secrets: LoungeSecretStore = inMemory ? MemoryLoungeSecretStore() : KeychainLoungeSecretStore()
+        screen = LoungeScreen(name: app.settings.remoteName, store: store, secrets: secrets)
     }
 
     var settings: AppSettings { app.settings }

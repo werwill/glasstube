@@ -13,6 +13,8 @@ enum BrowseSource: Hashable {
     case shorts
     /// Con cuenta: Suscripciones (FEsubscriptions), Historial (FEhistory) y Playlists (FEplaylist_aggregation).
     case subscriptions, history, library
+    /// Con cuenta: los videos de un solo canal de Suscripciones (su pestaña en la app de TV; fase 7).
+    case subscribedChannel(SubscribedChannel)
 
     var title: String {
         switch self {
@@ -24,6 +26,7 @@ enum BrowseSource: Hashable {
         case .subscriptions: String(localized: "Suscripciones")
         case .history: String(localized: "Historial")
         case .library: String(localized: "Playlists")
+        case .subscribedChannel(let channel): channel.title
         }
     }
 }
@@ -34,6 +37,10 @@ struct BrowseView: View {
     let source: BrowseSource
     /// Control junto al título (el selector YouTube / Esta Mac de Historial y Playlists).
     var accessory: AnyView?
+    /// Debajo del título y antes de las filas (los canales de Suscripciones).
+    var strip: AnyView?
+    /// Cada página que llega (Suscripciones toma de ahí sus canales).
+    var onLoad: ((BrowsePage) -> Void)?
 
     @Environment(AppModel.self) private var model
     @Environment(LocalLibrary.self) private var library
@@ -51,6 +58,7 @@ struct BrowseView: View {
                     PageHeader(title: headerTitle, subtitle: subtitle)
                     if let accessory { accessory }
                 }
+                if let strip { strip }
                 content
             }
             .padding(.horizontal, GridMetrics.pagePadding)
@@ -76,6 +84,7 @@ struct BrowseView: View {
         case .shorts: String(localized: "Los que recomienda YouTube (sin usar tu cuenta). Se abren en el reproductor de siempre.")
         case .topic: page?.isFallback == true ? String(localized: "Contenido sustituto de YouTube") : nil
         case .subscriptions, .history, .library: model.accounts.selected.map { String(localized: "De tu cuenta de YouTube · \($0.displayName)") }
+        case .subscribedChannel: String(localized: "Sus videos en tus suscripciones de YouTube")
         default: nil
         }
     }
@@ -156,6 +165,8 @@ struct BrowseView: View {
                 loaded = BrowsePage(title: group.title, groups: [group], surface: group.continuation?.surface ?? .web)
             case .subscriptions:
                 loaded = try await model.service.subscriptions().localizingFixedTitles
+            case .subscribedChannel(let channel):
+                loaded = try await model.service.subscribedChannelVideos(channel)
             case .history:
                 loaded = try await model.service.history().localizingFixedTitles
             case .library:
@@ -164,6 +175,7 @@ struct BrowseView: View {
                 loaded = try await model.service.shorts()
             }
             withAnimation(Motion.animation(.smooth)) { page = loaded }
+            onLoad?(loaded)
             // Capturas: la tarjeta N de la primera fila con la vista previa activa (`GTHoverIndex`).
             if let index = Automation.shared.hoverIndex, let first = groups.first, first.items.indices.contains(index) {
                 Automation.shared.forcedHoverId = first.items[index].videoId
@@ -193,8 +205,9 @@ struct BrowseView: View {
                 let more = try await model.service.continuePage(continuation)
                 current.groups += more.groups
                 current.continuation = more.groups.isEmpty ? nil : more.continuation
-                // Suscripciones de TV llegan de tres en tres sin título: se suman a "Más recientes".
+                // Suscripciones de TV llegan de tres en tres sin título: se suman a "Más recientes" (o a la del canal).
                 if source == .subscriptions { current = current.mergingUntitledRows(title: String(localized: "Más recientes")) }
+                if case .subscribedChannel(let channel) = source { current = current.mergingUntitledRows(title: channel.title) }
             }
             page = current
         } catch {
@@ -230,7 +243,7 @@ extension BrowseView {
     /// la de esta Mac si la hay.
     fileprivate var accountProgress: (MediaItem) -> Double? {
         switch source {
-        case .history, .subscriptions, .library, .playlist: { $0.percentWatched.map { Double($0) / 100 } }
+        case .history, .subscriptions, .subscribedChannel, .library, .playlist: { $0.percentWatched.map { Double($0) / 100 } }
         default: { _ in nil }
         }
     }
@@ -240,7 +253,7 @@ extension BrowseView {
     fileprivate var feedbackLabel: String? {
         switch source {
         case .history: String(localized: "Quitar del historial")
-        case .subscriptions: String(localized: "Ocultar")
+        case .subscriptions, .subscribedChannel: String(localized: "Ocultar")
         default: nil
         }
     }

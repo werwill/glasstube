@@ -31,10 +31,15 @@ extension YouTubeService {
     // MARK: - Feeds (siempre por TV: la sesión de la app de TV no vale con el cliente WEB)
 
     /// Suscripciones (`FEsubscriptions`): los videos nuevos de los canales a los que la cuenta está suscrita. TV las
-    /// manda como pestañas ("Todos" y una por canal); se usa "Todos": "Más relevantes" y luego tandas de tres videos
-    /// recientes sin título, que aquí se juntan en una cuadrícula "Más recientes".
+    /// manda como pestañas ("Todos" y una por canal); la página es "Todos": "Más relevantes" y luego tandas de tres
+    /// videos recientes sin título, que aquí se juntan en una cuadrícula "Más recientes". Las pestañas de los canales
+    /// van en `subscribedChannels` (sus videos, con `subscribedChannelVideos`).
     func accountSubscriptions() async throws -> BrowsePage {
-        try await accountPage("FEsubscriptions", kind: .subscriptions, title: "Suscripciones").mergingUntitledRows(title: "Más recientes")
+        let data = try await api.post(.browse, surface: .tv, ["browseId": "FEsubscriptions"], auth: .required("Suscripciones"))
+        var page = try await Self.parsePage(data, surface: .tv, api: .browse, kind: .subscriptions, looseTitle: "Suscripciones")
+        page.title = "Suscripciones"
+        page.subscribedChannels = SubscribedChannelParser.channels(from: data)
+        return page.mergingUntitledRows(title: "Más recientes")
     }
 
     /// Historial de reproducciones (`FEhistory`).
