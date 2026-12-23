@@ -1183,15 +1183,16 @@ Publicada el 23-dic-2026, con aprobación del dueño: [v0.7.0](https://github.co
 
 ### Qué falta (fase 7)
 
-- **YTKit en Windows, en GitHub Actions** (23-dic-2026): `swift-crypto` fallaba con «STL1000: Unexpected compiler version,
-  expected Clang 22 or newer», porque `windows-latest` trae ahora MSVC 14.52 y Swift 6.4 (también la 6.4.4) lleva Clang
-  21. El job `windows` de `ytkit.yml` pasa a `windows-2022`, que se queda en MSVC 14.44 (pide Clang 19). Falta verlo pasar
-  en GitHub Actions. Quien compile en su PC con un Visual Studio más nuevo tendrá el mismo error: ver «Compilar» en
-  `Windows/README-WINDOWS.md`.
+- **YTKit en Windows, en GitHub Actions: resuelto** (23-dic-2026). `swift-crypto` fallaba con «STL1000: Unexpected
+  compiler version, expected Clang 22 or newer», porque `windows-latest` trae ahora MSVC 14.52 y Swift 6.4 (también la
+  6.4.4) lleva Clang 21. El job `windows` de `ytkit.yml` usa ahora `windows-2022`, que se queda en MSVC 14.44 (pide
+  Clang 19). En la corrida 51446582890 pasan `windows`, `linux` y `macos`, con las 121 pruebas de YTKit en cada uno. La
+  app de Windows no se compila en la CI: falta hacerlo en una PC. Con un Visual Studio más nuevo saldrá el mismo error:
+  ver «Compilar» en `Windows/README-WINDOWS.md`.
 - **Fallo pasajero del job `windows`:** a veces cae al hacer `Touch` de `YTKit_YTKit.bundle` («being used by another
   process»; corridas 41960157664 y 41968218339, 4-nov-2026). Es de Swift Build (swiftlang/swift-build#1962), no de YTKit:
-  el mismo código había pasado 20 minutos antes. Su arreglo está en `main` de Swift Build y no en la 6.4.4. Mientras
-  tanto, se repite el job.
+  el código de la segunda había pasado 20 minutos antes. Su arreglo está en `main` de Swift Build y no en la 6.4.4.
+  Mientras tanto, se repite el job.
 - **Windows y el PoToken:** el cambio de user agent va en YTKit, así que lo tendrá la próxima versión de Windows. Con
   WebView2 no se ha probado.
 - **De la comparación con SmartTube, para la 0.8:** `final=1` en los `watchtime` (que YouTube guarde dónde te quedaste;
