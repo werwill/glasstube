@@ -27,15 +27,18 @@ jobs:
       - run: swift test
 
   windows:
-    runs-on: windows-latest
+    # Fijo, no windows-latest: ese trae el Visual Studio más nuevo, cuyo STL exige un clang más nuevo que el de Swift
+    # («STL1000: expected Clang 22 or newer» con MSVC 14.52; Swift 6.4 lleva clang 21). Visual Studio 2022 se queda en
+    # MSVC 14.44, que pide clang 19, y es el que se usa para compilar la app. Elegir otro MSVC con VCToolsInstallDir no
+    # sirve: Swift Build lo pisa con el más nuevo que encuentre.
+    runs-on: windows-2022
     defaults:
       run:
         working-directory: YTKit
     steps:
       - uses: compnerd/gha-setup-swift@v0.5.1
         with:
-          # La misma que se usa para compilar la app de Windows. El clang de 6.2 no sirve con el STL del Visual Studio
-          # nuevo del runner («expected Clang 20 or newer»).
+          # La misma que se usa para compilar la app de Windows.
           swift-version: swift-6.4.1-release
           swift-build: 6.4.1-RELEASE
       - uses: actions/checkout@v4

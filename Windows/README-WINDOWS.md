@@ -21,6 +21,16 @@ Requisitos: Swift 6.4 (`winget install Swift.Toolchain`), VS Build Tools 2022 co
 (`winget install Microsoft.DotNet.SDK.8`), runtime de Windows App SDK 1.7 y libmpv en `PlaybackKit/Vendor/windows-x64`
 (`bash PlaybackKit/Scripts/fetch-libmpv-windows.sh`).
 
+**Visual Studio 2022, no uno más nuevo.** Con Visual Studio 2026 al día (MSVC 14.52) o posterior, `swift-crypto` no
+compila: «STL1000: Unexpected compiler version, expected Clang 22 or newer». Swift 6.4 (hasta la 6.4.4) lleva Clang 21.
+Visual Studio 2022 al día (17.14, MSVC 14.44) pide Clang 19 y sirve; por eso la CI usa `windows-2022`.
+
+Si en la PC hay además uno más nuevo, Swift Build toma ese y su MSVC más alto, aunque `VCToolsInstallDir` diga otro. La
+salida sería cambiarle el MSVC en el instalador de Visual Studio: quitar
+`Microsoft.VisualStudio.Component.VC.Tools.x86.x64` (el último) y poner
+`Microsoft.VisualStudio.Component.VC.14.44.17.14.x86.x64`. Sale de leer el código de Swift Build 6.4.1; no se ha probado
+en una PC.
+
 ```powershell
 cd Windows
 .\build.ps1          # Swift release (~3–4 min la primera vez), MPVBridge, DLL nativas y dotnet build
